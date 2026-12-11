@@ -1,0 +1,9 @@
+## Matriz de selección del diseño (Tabla 2 del informe; pesos base, escala de 1 a 5)
+Diseño | C1(26) | C2(16) | C3(10) | C4(10) | C5(16) | C6(10) | C7(6) | C8(6) | Total
+D1 Combinado 2^(6-1)_VI (T = ABCDE) | 5 | 5 | 5 | 5 | 3 | 5 | 5 | 5 | 4,68
+D2 Cruzado 2^(5-1)_V × T | 5 | 5 | 5 | 5 | 3 | 5 | 5 | 4 | 4,62
+D3 D1 + 4 puntos centrales (36) | 5 | 5 | 5 | 5 | 2 | 5 | 5 | 5 | 4,52
+D4 Por etapas: L8 × T (16) + doblez (16) | 5 | 5 | 2,5 | 5 | 4 | 5 | 3 | 4 | 4,41
+D5 Cruzado L8 × T, Taguchi (16) | 5 | 1,5 | 1 | 2 | 5 | 3 | 2 | 4 | 3,30
+
+Orden por total: D1 4,68, D2 4,62, D3 4,52, D4 4,41, D5 3,30

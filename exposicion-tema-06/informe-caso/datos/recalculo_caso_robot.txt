@@ -1,0 +1,12 @@
+SST4 12.205  SST5 0.48654
+Tabla 4: suma 9.156 + error 3.049 = 12.205
+Tabla 5: suma 0.34152 + error 0.14502 = 0.48654
+T4 R2 75.02  R2aj 58.36  F0 4.504  P 0.02208
+ec6 R2 69.59  R2aj 64.92  F0 14.878  P 0.00044
+T5 R2 70.19  R2aj 44.11  F0 2.691  P 0.09444
+ec7 R2 44.56  R2aj 36.03  F0 5.224  P 0.02163
+S 0.0960 0.3842 4.002
+M 0.1550 0.6191 3.994
+M 0.0203 0.0812 4.001
+SP=WD 0.0208 0.0834 4.009
+{"articulo": {"corridas": 16, "generadores": "D = SPW, I = PWM (rótulos de factores del artículo)", "palabras": [{"palabra": "SPWD", "signo": 1, "longitud": 4}, {"palabra": "SMDI", "signo": 1, "longitud": 4}, {"palabra": "PWMI", "signo": 1, "longitud": 4}], "resolucion": 4, "cadenas_dobles": [["SP", "WD"], ["SW", "PD"], ["SM", "DI"], ["SD", "PW", "MI"], ["SI", "MD"], ["PM", "WI"], ["PI", "WM"]], "n_cadenas_dobles": 7, "n_dobles": 15, "coincide_con_deducido": true, "cadenas_ordenadas": ["DS=PW=IM", "IP=MW", "IS=DM", "MP=IW", "MS=DI", "PS=DW", "SW=DP"]}, "opcion_B": {"corridas": 32, "palabras": [{"palabra": "SPWMDI", "signo": 1, "longitud": 6}], "resolucion": 6, "n_cadenas_dobles": 15, "n_dobles": 15, "principales_y_dobles_mutuamente_ortogonales": true, "columnas_comparadas": 21, "interacciones_control_x_ruido": ["SP", "SW", "PM", "WM", "PD", "WD", "PI", "WI"], "n_control_x_ruido": 8, "lecturas_con_35": 1120, "gl_triples": 10}, "opcion_A": {"corridas": 32, "interno": 8, "externo": 4, "palabras_interno": [{"palabra": "SMDI", "signo": 1}], "cadenas_dobles_control": [["SM", "DI"], ["SD", "MI"], ["SI", "MD"]], "cadenas_dobles_total": [["SP"], ["SW"], ["SM", "DI"], ["SD", "MI"], ["SI", "MD"], ["PW"], ["PM"], ["PD"], ["PI"], ["WM"], ["WD"], ["WI"]], "control_x_ruido_libres": true, "lecturas_con_35": 1120}}

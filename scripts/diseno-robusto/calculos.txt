@@ -1,0 +1,64 @@
+## 1. MONTGOMERY 11-6 (recalculo con coeficientes impresos)
+x2=+0.000 x3=+0.000 media=70.06 pendiente=+10.81 V=136.37 POE=11.68
+x2=+1.000 x3=+0.000 media=75.00 pendiente=+1.75 V=22.57 POE=4.75
+x2=+1.000 x3=-0.211 media=73.46 pendiente=+0.00 V=19.51 POE=4.42
+x2=+1.000 x3=+1.000 media=82.31 pendiente=+10.06 V=120.71 POE=10.99
+x2=-1.000 x3=+1.000 media=72.43 pendiente=+28.18 V=813.62 POE=28.52
+x2=-1.000 x3=-1.000 media=57.81 pendiente=+11.56 V=153.14 POE=12.38
+x2=+1.000 x3=-1.000 media=67.69 pendiente=-6.56 V=62.54 POE=7.91
+x2=+0.000 x3=-1.000 media=62.75 pendiente=+2.50 V=25.76 POE=5.08
+const modelo varianza recalculada: 136.37 (libro 136.42)
+
+## 2. SEÑAL/RUIDO nominal: por que confunde
+P 100 5 26.02
+Q 200 8 27.96
+
+## 3. PERDIDA CUADRATICA con los datos publicos del caso: E[L]/k = s2+(mu-m)^2
+s2 4736.05 sesgo2 102.6 total 4838.65 % por varianza 97.9
+centrar sin bajar sd: 4736.05 reduce 2.1 %; sd a la mitad sin centrar: 1286.61 reduce 73.4 %
+
+## 4. EJEMPLO DIDACTICO CONSTRUIDO 2^3 con 2 replicas (adhesivo; A=temp curado, B=presion, Z=humedad RUIDO); meta 50 N
+A=-1 B=-1 Z=-1  rep1=35.3  rep2=35.4
+A=+1 B=-1 Z=-1  rep1=47.3  rep2=47.2
+A=-1 B=+1 Z=-1  rep1=39.6  rep2=41.3
+A=+1 B=+1 Z=-1  rep1=50.0  rep2=52.5
+A=-1 B=-1 Z=+1  rep1=52.1  rep2=49.5
+A=+1 B=-1 Z=+1  rep1=50.5  rep2=48.1
+A=-1 B=+1 Z=+1  rep1=54.5  rep2=55.4
+A=+1 B=+1 Z=+1  rep1=55.0  rep2=54.0
+media 47.9812
+SV | efecto | coef | SS | DF | MS | F0 | P
+A | 5.1875 | 2.5938 | 107.6406 | 1 | 107.6406 | 73.32 | 2.669e-05
+B | 4.6125 | 2.3063 | 85.1006 | 1 | 85.1006 | 57.97 | 6.226e-05
+Z | 8.8125 | 4.4062 | 310.6406 | 1 | 310.6406 | 211.59 | 4.889e-07
+AB | -0.0125 | -0.0063 | 0.0006 | 1 | 0.0006 | 0.00 | 0.984
+AZ | -6.1625 | -3.0813 | 151.9056 | 1 | 151.9056 | 103.47 | 7.472e-06
+BZ | 0.0625 | 0.0312 | 0.0156 | 1 | 0.0156 | 0.01 | 0.9204
+ABZ | 0.5375 | 0.2688 | 1.1556 | 1 | 1.1556 | 0.79 | 0.4009
+Error | | | 11.7450 | 8 | 1.4681
+Total | | | 668.2044 | 15
+Residuos (modelo completo) Shapiro W,p: ShapiroResult(statistic=0.9354120182673071, pvalue=0.2965543427059498)
+REDUCIDO coef {'cte': 47.9813, 'A': 2.5937, 'B': 2.3063, 'Z': 4.4062, 'AZ': -3.0812} MSE 1.1743 gl 11; R2 0.9807
+Falta de ajuste SS 1.1719 gl 3 F 0.266 p 0.8481
+Residuos reducido Shapiro [0.9653, 0.7576]
+Levene(mediana) residuos por A [0.0699, 0.7953]
+Levene(mediana) residuos por B [0.0, 1.0]
+Levene(mediana) residuos por Z [0.6469, 0.4347]
+A=-1.00 B=-1.000 media=43.08 pendiente Z=+7.49 V=57.24 sd=7.57  E[L]/k=105.11
+A=-1.00 B=+1.000 media=47.69 pendiente Z=+7.49 V=57.24 sd=7.57  E[L]/k=62.56
+A=+0.00 B=+0.000 media=47.98 pendiente Z=+4.41 V=20.59 sd=4.54  E[L]/k=24.66
+A=+1.00 B=-1.000 media=48.27 pendiente Z=+1.33 V=2.93 sd=1.71  E[L]/k=5.93
+A=+1.00 B=+1.000 media=52.88 pendiente Z=+1.33 V=2.93 sd=1.71  E[L]/k=11.23
+A=+1.00 B=-0.249 media=50.00 pendiente Z=+1.33 V=2.93 sd=1.71  E[L]/k=2.93
+A que anula pendiente = 1.43
+Arreglo cruzado con los mismos datos (cada receta: 2 en Z-, 2 en Z+)
+A=-1 B=-1 y=[35.3, 52.1, 35.4, 49.5] media=43.08 s=8.983 SN_T=10log(ybar2/s2)=13.62 Zbajo=35.35 Zalto=50.80
+A=-1 B=+1 y=[39.6, 54.5, 41.3, 55.4] media=47.70 s=8.408 SN_T=10log(ybar2/s2)=15.08 Zbajo=40.45 Zalto=54.95
+A=+1 B=-1 y=[47.3, 50.5, 47.2, 48.1] media=48.27 s=1.537 SN_T=10log(ybar2/s2)=29.94 Zbajo=47.25 Zalto=49.30
+A=+1 B=+1 y=[50.0, 55.0, 52.5, 54.0] media=52.88 s=2.175 SN_T=10log(ybar2/s2)=27.72 Zbajo=51.25 Zalto=54.50
+
+## 5. Produccion dentro de 440-480 (normal, media 470.129, sd 68.819):
+hoy 22.6 %
+centrar 22.9 %
+sd=20 sin centrar 62.3 %
+centrar y sd=10.2 95.0 %

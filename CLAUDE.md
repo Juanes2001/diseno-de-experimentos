@@ -23,9 +23,22 @@ preparar cualquier entregable**.
    caso se envía a los compañeros el miércoles previo (28 oct 2026).
 3. Trabajo práctico de libre elección: exposición (ppt, 20%) + informe (doc, ICONTEC, 15%),
    12 dic 2026. Tema elegido el 26 sep, problema definido el 17 oct.
-4. Taller (doc, 20%) — se recibe el 21 nov, se entrega el 5 dic 2026.
+4. Taller (doc, 20%) — se recibió el 21 nov; según el correo de la profesora se entrega hasta la medianoche del
+   lunes 7 dic 2026 (individual o en pareja). Caso «Fábrica de Concentrado para Animales»: resumen en
+   `talleres/taller-01-fabrica-concentrado/resumen-caso.md`.
 
 Todo se envía a doe_unal@yahoo.com. Retraso: −10 % por día, máximo 3 retrasos.
+
+## Reparto del trabajo entre agentes (desde el 25 nov 2026)
+
+- **Modelo principal (Opus): solo piensa.** Analiza los problemas, decide método y diseño, interpreta resultados,
+  redacta encargos precisos y revisa lo que devuelven los agentes. No escribe documentos ni mueve archivos.
+- **`redactor-documentos` (Sonnet):** lee y escribe documentos. Definición en `.claude/agents/redactor-documentos.md`.
+- **`organizador-archivos` (Haiku):** mueve, copia y renombra archivos dentro del repo, sin borrar ni editar.
+  Definición en `.claude/agents/organizador-archivos.md`.
+- Los agentes no ven la conversación: cada encargo lleva objetivo, rutas, decisiones ya tomadas, cifras literales y
+  formato de salida. Antes de dar algo por hecho, el modelo principal comprueba el archivo resultante.
+- No lanzar los dos a la vez sobre los mismos archivos: primero se mueve, después se corrigen las referencias.
 
 ## Convenciones
 
@@ -36,9 +49,15 @@ Todo se envía a doe_unal@yahoo.com. Retraso: −10 % por día, máximo 3 retras
   `bibliografia/` están ignorados por git (libros con derechos de autor; el repo es público).
 - El trabajo práctico se documenta en `trabajo-practico/bitacora-trabajo-practico.docx`
   (Parte I bitácora, Parte II borrador del informe). Es binario: no editarlo en paralelo.
+- **Informe final del trabajo práctico**: `trabajo-practico/informe-final/` (PDF ICONTEC + JSON del análisis); se
+  regenera con `scripts/trabajo-practico/build_informe_final.sh` (analiza_medicion.py → render_informe_final.py →
+  Chrome en dos pasadas → paginas_informe.py). Los libros de medición están en `trabajo-practico/medicion/`.
 - Lo que se lea del tema 6 se acumula en `notas/tema-06-factoriales-fraccionados.md`
   (con fuente y página) para construir la exposición y el informe del caso.
 - Al cerrar cada sesión, registrar lo hecho y lo pendiente en `notas/bitacora-sesiones.md`.
+- **Handoffs:** con la orden «Genera contextualizacion» se usa la skill `.claude/skills/genera-contextualizacion/`:
+  escribe `handoffs/handoff-AAAA-MM-DD.md` (objetivo, estado, archivos, intentos fallidos, próximos pasos) y copia el
+  más reciente a `handoff.md` en la raíz. Un agente nuevo debe leer `handoff.md` antes de empezar.
 - Antes de resolver un taller o preparar la exposición, consultar las diapositivas y la
   bibliografía del tema; para el tema 6, priorizar Montgomery y Gutiérrez–De la Vara.
 - **Montgomery ya está leído y resumido** en `notas/montgomery/` (una ficha técnica por

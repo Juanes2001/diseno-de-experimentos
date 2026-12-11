@@ -1,0 +1,291 @@
+{
+ "heads": [
+  {
+   "nivel": 1,
+   "texto": "RESUMEN",
+   "marcador": "_Toc00001"
+  },
+  {
+   "nivel": 1,
+   "texto": "INTRODUCCIÓN",
+   "marcador": "_Toc00002"
+  },
+  {
+   "nivel": 1,
+   "texto": "1. PLANTEAMIENTO DEL PROBLEMA",
+   "marcador": "_Toc00003"
+  },
+  {
+   "nivel": 2,
+   "texto": "1.1 EL PROBLEMA DEL ARTÍCULO",
+   "marcador": "_Toc00004"
+  },
+  {
+   "nivel": 2,
+   "texto": "1.2 OBJETIVO DE ESTE INFORME",
+   "marcador": "_Toc00005"
+  },
+  {
+   "nivel": 2,
+   "texto": "1.3 ALCANCE Y LIMITACIONES",
+   "marcador": "_Toc00006"
+  },
+  {
+   "nivel": 1,
+   "texto": "2. DESCRIPCIÓN DE LA INVESTIGACIÓN",
+   "marcador": "_Toc00007"
+  },
+  {
+   "nivel": 2,
+   "texto": "2.1 PLANEACIÓN DEL EXPERIMENTO",
+   "marcador": "_Toc00008"
+  },
+  {
+   "nivel": 2,
+   "texto": "2.2 VARIABLES RESPUESTA",
+   "marcador": "_Toc00009"
+  },
+  {
+   "nivel": 2,
+   "texto": "2.3 FACTORES Y NIVELES",
+   "marcador": "_Toc00010"
+  },
+  {
+   "nivel": 2,
+   "texto": "2.4 VARIABLES CONSTANTES Y FACTORES PERTURBADORES",
+   "marcador": "_Toc00011"
+  },
+  {
+   "nivel": 2,
+   "texto": "2.5 DISEÑO Y MONTAJE EXPERIMENTAL",
+   "marcador": "_Toc00012"
+  },
+  {
+   "nivel": 2,
+   "texto": "2.6 ANÁLISIS REPORTADO",
+   "marcador": "_Toc00013"
+  },
+  {
+   "nivel": 2,
+   "texto": "2.7 CONCLUSIONES DE LOS AUTORES",
+   "marcador": "_Toc00014"
+  },
+  {
+   "nivel": 1,
+   "texto": "3. MARCO TEÓRICO",
+   "marcador": "_Toc00015"
+  },
+  {
+   "nivel": 2,
+   "texto": "3.1 FACTORIALES FRACCIONADOS 2K−P",
+   "marcador": "_Toc00016"
+  },
+  {
+   "nivel": 2,
+   "texto": "3.2 ANÁLISIS SIN RÉPLICAS, DISPERSIÓN Y PUNTOS CENTRALES",
+   "marcador": "_Toc00017"
+  },
+  {
+   "nivel": 2,
+   "texto": "3.3 COEFICIENTE DE DETERMINACIÓN Y ADECUACIÓN DEL MODELO",
+   "marcador": "_Toc00018"
+  },
+  {
+   "nivel": 2,
+   "texto": "3.4 DISEÑO ROBUSTO",
+   "marcador": "_Toc00019"
+  },
+  {
+   "nivel": 1,
+   "texto": "4. EVALUACIÓN CRÍTICA",
+   "marcador": "_Toc00020"
+  },
+  {
+   "nivel": 2,
+   "texto": "4.1 DISEÑO UTILIZADO",
+   "marcador": "_Toc00021"
+  },
+  {
+   "nivel": 2,
+   "texto": "4.2 VARIABLE RESPUESTA",
+   "marcador": "_Toc00022"
+  },
+  {
+   "nivel": 2,
+   "texto": "4.3 FACTORES",
+   "marcador": "_Toc00023"
+  },
+  {
+   "nivel": 2,
+   "texto": "4.4 NIVELES",
+   "marcador": "_Toc00024"
+  },
+  {
+   "nivel": 2,
+   "texto": "4.5 PLAN EXPERIMENTAL",
+   "marcador": "_Toc00025"
+  },
+  {
+   "nivel": 2,
+   "texto": "4.6 EJECUCIÓN DEL PLAN",
+   "marcador": "_Toc00026"
+  },
+  {
+   "nivel": 2,
+   "texto": "4.7 ANÁLISIS DE DATOS",
+   "marcador": "_Toc00027"
+  },
+  {
+   "nivel": 2,
+   "texto": "4.8 VALIDACIÓN DE SUPUESTOS",
+   "marcador": "_Toc00028"
+  },
+  {
+   "nivel": 2,
+   "texto": "4.9 CONCLUSIONES DE LOS AUTORES",
+   "marcador": "_Toc00029"
+  },
+  {
+   "nivel": 1,
+   "texto": "5. FORTALEZAS Y DEFICIENCIAS",
+   "marcador": "_Toc00030"
+  },
+  {
+   "nivel": 1,
+   "texto": "6. PROPUESTA: CÓMO DEBIÓ PLANTEARSE",
+   "marcador": "_Toc00031"
+  },
+  {
+   "nivel": 2,
+   "texto": "6.1 CLASIFICACIÓN DE LOS FACTORES",
+   "marcador": "_Toc00032"
+  },
+  {
+   "nivel": 2,
+   "texto": "6.2 OPCIÓN A: ARREGLO CRUZADO",
+   "marcador": "_Toc00033"
+  },
+  {
+   "nivel": 2,
+   "texto": "6.3 OPCIÓN B (RECOMENDADA): ARREGLO COMBINADO",
+   "marcador": "_Toc00034"
+  },
+  {
+   "nivel": 2,
+   "texto": "6.4 RESPUESTAS, ANÁLISIS Y COSTO",
+   "marcador": "_Toc00035"
+  },
+  {
+   "nivel": 1,
+   "texto": "7. CONCLUSIONES",
+   "marcador": "_Toc00036"
+  },
+  {
+   "nivel": 1,
+   "texto": "8. RECOMENDACIONES",
+   "marcador": "_Toc00037"
+  },
+  {
+   "nivel": 2,
+   "texto": "8.1 PARA QUIEN REPITA EL ESTUDIO",
+   "marcador": "_Toc00038"
+  },
+  {
+   "nivel": 2,
+   "texto": "8.2 PARA QUIEN USE EL ARTÍCULO COMO EJEMPLO",
+   "marcador": "_Toc00039"
+  },
+  {
+   "nivel": 1,
+   "texto": "REFERENCIAS",
+   "marcador": "_Toc00040"
+  },
+  {
+   "nivel": 1,
+   "texto": "ANEXOS",
+   "marcador": "_Toc00041"
+  },
+  {
+   "nivel": 2,
+   "texto": "ANEXO A. RECÁLCULOS A PARTIR DE LAS TABLAS 4 Y 5",
+   "marcador": "_Toc00042"
+  },
+  {
+   "nivel": 2,
+   "texto": "ANEXO B. REPRODUCIBILIDAD",
+   "marcador": "_Toc00043"
+  }
+ ],
+ "tablas": [
+  {
+   "key": "t1",
+   "texto": "Tabla 1. Variables de control determinadas en la planeación (Tabla 1 del artículo, traducida)"
+  },
+  {
+   "key": "t2",
+   "texto": "Tabla 2. Variables que se mantuvieron constantes (Tabla 2 del artículo, traducida)"
+  },
+  {
+   "key": "t3",
+   "texto": "Tabla 3. Factores perturbadores determinados en la planeación (Tabla 3 del artículo, traducida)"
+  },
+  {
+   "key": "t4",
+   "texto": "Tabla 4. Resultados del análisis de varianza de la exactitud, con la respuesta transformada logarítmicamente (Tabla 4 del artículo)"
+  },
+  {
+   "key": "t5",
+   "texto": "Tabla 5. Resultados del análisis de varianza de la repetibilidad (Tabla 5 del artículo)"
+  },
+  {
+   "key": "t6",
+   "texto": "Tabla 6. Estructura de alias deducida de las interacciones dobles"
+  },
+  {
+   "key": "t7",
+   "texto": "Tabla 7. Coeficientes de las ecuaciones 6 y 7 frente a los implicados por las sumas de cuadrados"
+  },
+  {
+   "key": "t8",
+   "texto": "Tabla 8. Coeficiente de determinación y prueba global de los cuatro modelos del artículo"
+  },
+  {
+   "key": "t9",
+   "texto": "Tabla 9. Fortalezas y deficiencias del artículo por aspecto"
+  },
+  {
+   "key": "t10",
+   "texto": "Tabla 10. Clasificación propuesta de los factores"
+  },
+  {
+   "key": "t11",
+   "texto": "Tabla 11. Diseño del artículo frente a la propuesta"
+  },
+  {
+   "key": "t12",
+   "texto": "Tabla 12. Recálculo a partir de la Tabla 4 del artículo (exactitud, respuesta transformada)"
+  },
+  {
+   "key": "t13",
+   "texto": "Tabla 13. Recálculo a partir de la Tabla 5 del artículo (repetibilidad)"
+  },
+  {
+   "key": "t14",
+   "texto": "Tabla 14. Modelos reducidos de las ecuaciones 6 y 7"
+  }
+ ],
+ "figuras": [
+  {
+   "key": "f1",
+   "texto": "Figura 1. Contribución de cada término a la suma de cuadrados total de la exactitud (Tabla 4 del artículo)"
+  },
+  {
+   "key": "f2",
+   "texto": "Figura 2. Contribución de cada término a la suma de cuadrados total de la repetibilidad (Tabla 5 del artículo; la etiqueta SC=PW=MD es la que escribe el artículo)"
+  },
+  {
+   "key": "f3",
+   "texto": "Figura 3. Coeficiente de determinación y coeficiente de determinación ajustado de los cuatro modelos"
+  }
+ ]
+}

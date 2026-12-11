@@ -3,6 +3,100 @@
 Registro de cada sesión de trabajo en el repositorio: qué se hizo, qué decisiones se tomaron y
 qué queda pendiente. La entrada más reciente va arriba.
 
+## 2026-12-09/10 — Ajuste gaussiano y dispersión en el informe final y la presentación; revisión de cifras
+
+### Hecho
+- Informe final (`trabajo-practico/informe-final/`, generado desde `scripts/trabajo-practico/render_informe_final.py` con
+  `build_informe_final.sh` y `build_informe_final_docx.sh --forzar`): el PDF pasa de 45 a 49 páginas y el DOCX se
+  regeneró; el verificador termina en “TODO OK” con 1 aviso. En el capítulo 3, el ajuste gaussiano se reporta al mismo
+  nivel que el sech²: descriptivos, normalidad y prueba t por corriente. Medias gaussianas: 237,15 / 175,69 / 169,34 fs.
+  Usamos dos referencias para el gaussiano: (a) la hoja tal cual, 107/76/54 fs, con t0 = 192,27 / 163,15 / 167,46;
+  (b) la reinterpretada τ0,G = τ0·0,7071/0,65 = 116,4 / 82,7 / 58,7 fs, con t0 = 178,38 / 152,23 / 160,57. Se rechaza H0
+  en todas y el IC queda fuera de ±10 fs. El sech² sigue siendo la forma de referencia para decidir.
+- Capítulo nuevo “5. Estimaciones adicionales: dispersión en el autocorrelador”. Presupuesto de GDD por brazo: 1491 fs²
+  (cubo BS014 1183, lente supuesta LA1131-B 247, medio BBO 39, 1 m de aire 22; espejos supuestos sin dispersión). La
+  dispersión explica el 11 / 23 / 32 % del ensanche con sech² y el 4 / 15 / 30 % con gaussiano. Con +300 fs² por espejo
+  llega al 53–56 % a 7 A. El problema inverso pide 8270 / 4445 / 3464 fs². También actualizamos el resumen, el abstract,
+  la sección 4.3.2, las conclusiones, las recomendaciones y la bibliografía (7 referencias nuevas, entre ellas Malitson
+  1965 y Eimerl et al. 1987).
+- Presentación (`trabajo-practico/exposicion-final/`, desde `render_exposicion_final_pptx.py`): pasa de 32 a 35
+  diapositivas. La 22 es la prueba gaussiana; la 29 y la 30, el presupuesto de GDD y su figura; ajustamos la 18, 20, 23,
+  27, 33 y 34.
+- Respaldos de las versiones del 4 dic en las carpetas `versiones/`.
+- Revisión de cifras (10 dic). La hoja de 6 A tiene corregida la lectura de R03 en 130 µm (2,66 × 10⁻⁵ W; antes
+  2,66 × 10⁻⁶), y es el único dato crudo que cambió frente al commit. El análisis rehecho sobre las tres hojas da un
+  JSON idéntico al usado. Coinciden: las 594 lecturas del Anexo A, las 27 filas de la Tabla 7, el DOCX con el PDF y las
+  cifras de las diapositivas 18–28 y 33. No queda ninguna cifra del 6 A sin corregir (152,26 fs). Medias sech²:
+  213,05 / 157,38 / 151,01 fs.
+
+### Pendiente
+- Confirmar con el cuaderno la lectura de 7 A, R07, 90 µm: 9,798 × 10⁻⁶ W (sospecha de 6,798; si lo fuera, la media de
+  7 A pasaría de 151,01 a 150,59 fs, sin cambiar la decisión). La de 7 A, R04, 70 µm (8,64413 × 10⁻⁸) está copiada con
+  más cifras.
+- 6 A, R09: la hora de fin es igual a la de inicio (07:57); el informe ya lo declara.
+- Confirmar los supuestos: qué espejo es cada referencia, la lente real, las distancias en aire y si el pulso de fábrica
+  sale con chirp; posible correo a Thorlabs pidiendo el GDD de los recubrimientos E03 y P01.
+- Confirmar las referencias Malitson y Eimerl. Faltan en la bibliografía las entradas de Schott (N-BK7) y de la
+  ecuación del aire, que se citan en la sección 5.3.
+- Revisar el texto antiguo con las reglas de estilo del taller (queda un « » y una forma de la raíz de la palabra
+  vetada), pasar a .doc, actualizar el índice con F9 en Word y abrir el pptx en PowerPoint.
+- Entrega el sábado 12 dic 2026 a doe_unal@yahoo.com. No hay commit todavía.
+
+## 2026-12-09 (miércoles, tarde) — Estimación de la dispersión del autocorrelador
+
+### Hecho
+- Estimación por cálculo (no medición) del GDD que acumula el pulso en cada brazo del autocorrelador y del ancho que
+  estaría midiendo el montaje: nota `trabajo-practico/dispersion/estimacion-dispersion.md`, a partir de
+  `trabajo-practico/dispersion/estimacion_dispersion.json` (generado por `scripts/trabajo-practico/estima_dispersion.py`).
+- Resultado: el vidrio del cubo BS014 aporta ≈ 1183 fs² por paso y domina; con un paso por el cubo un pulso de 54 fs
+  llega al cristal con ≈ 94 fs, y con dos pasos con ≈ 134 fs. Aun así la razón medido/estimado queda entre 1,24 y
+  2,22 en los seis escenarios; harían falta ≈ 8270, 4445 y 3464 fs² (5, 6 y 7 A). La dispersión no explica por sí
+  sola lo medido.
+- Los espejos BB1-E03 y PF10-03-P01 no tienen GDD publicado por Thorlabs; entran como escenarios (supuestos).
+- Geometría de un paso por el cubo confirmada por Juan Esteban (9 dic); los escenarios de dos pasos (C y D) quedan
+  rotulados como descartados. Se agregó a la nota la sección 7 (comparación sech² frente a gaussiana, un solo paso).
+- El JSON se regeneró con el medido de 6 A en 157,38 fs (antes 152,26); se actualizaron tablas y problema inverso.
+- Lente de enfoque supuesta: Thorlabs LA1131-B (N-BK7, Ø 1", f = 50 mm, 5,3 mm de espesor central); aporta 247 fs² y el
+  total por brazo pasa de 1244 a 1491 fs² (caso de referencia de la nota, sección 7). Alternativas LA1608-B y LA1509-B
+  cambian el resultado menos de 3 fs.
+
+### Pendiente
+- Juan Esteban debe confirmar qué referencia es cada espejo, el
+  ángulo y la polarización en los espejos, la lente y otros vidrios (material y espesor), las distancias en aire y
+  si el láser tiene pre-chirp.
+- Verificar en las fuentes originales los dos datos marcados como no verificados en la nota (GDD de la plata
+  ultrafast-enhanced y longitudes de interacción recomendadas por EKSMA).
+- Comprobar qué valor de 6 A trae el docx del informe final (152,26 frente a 157,38).
+- Confirmar cuál es la lente real del montaje (la LA1131-B es un supuesto).
+- Sin commit (no se ha pedido).
+
+## 2026-12-09 (miércoles) — Cierre del taller y estado del informe final
+
+### Hecho
+- Entre el 25 nov y el 7 dic se resolvió el taller «Fábrica de Concentrado para Animales»
+  (`talleres/taller-01-fabrica-concentrado/`): diseño 2^(6−1) de 32 corridas, 2 corridas de prueba previa y 6 de
+  confirmación (33–38), informe en Word con cinco rondas de comentarios de Juan Esteban hasta la versión v15
+  (`informe-taller.docx`, `informe-taller-v15-revision.pdf`). Juan Esteban informó el 8 dic que lo entregó.
+- Modelo reducido (A, D, E, T, AD): MSE 82,06 con 26 gl; S 9,06; R² 97,17 %. Mejor combinación = condiciones
+  actuales (48,3 % dentro de 460 ± 20). Confirmación: las seis corridas caen en sus intervalos de predicción;
+  curvatura F0 3,55, P 0,200. Supuestos: Shapiro-Wilk P 0,880; Levene y Bartlett P mínimos 0,117 y 0,126;
+  Durbin-Watson d 2,48.
+- Reglas de redacción que fijó Juan Esteban para los informes: conservar sus ediciones manuales del Word
+  (parchear, no regenerar), primera persona, comillas “ ”, no hablar de «optimizar», solo métodos y fórmulas de
+  la literatura con cita exacta.
+- 8 dic: se confirmó que el informe final del trabajo práctico ya existe
+  (`trabajo-practico/informe-final/Informe_Final_Trabajo_Practico_Autocorrelador.docx` y `.pdf`, 45 págs., 4 dic),
+  con el mismo formato de página que el taller pero con estructura de informe técnico (marco teórico,
+  metodología, resultados, discusión).
+- Handoff: `handoffs/handoff-2026-12-09.md` (copiado a `handoff.md`).
+
+### Pendiente
+- La orden «Elimina la sección 4.9 completa» no se aplicó en el docx del repo; no se sabe qué versión se envió.
+- Informe final y exposición del trabajo práctico (12 dic): recalcular desde los libros de medición
+  (`Medicion_6A_Autocorrelador.xlsx` cambió el 4 dic, sin revisar), aplicar las reglas de redacción del taller y
+  revisar el pptx contra el informe.
+- Nada de esta tanda tiene commit (no se ha pedido).
+
 ## 2026-11-07 (sábado) — Lectura a fondo del paper del robot Fanuc
 
 ### Hecho
@@ -16,6 +110,35 @@ qué queda pendiente. La entrada más reciente va arriba.
 
 ### Pendiente
 - Los pendientes del 30 oct siguen abiertos (revisar rayas de Lenth y diapositivas de 4 bloques en PowerPoint).
+## 2026-11-06 (viernes, tarde) — Informe final del trabajo práctico
+
+### Hecho
+- Juan Esteban informó que las mediciones están completas (27 trazas: 9 por corriente, 27/28/31 oct) y pidió el
+  informe completo en PDF: introducción, marco teórico con gráficas y esquemas, metodología, resultados, discusión
+  desde el DOE, conclusiones y abstract. Generado `trabajo-practico/informe-final/Informe_Final_Trabajo_Practico_Autocorrelador.pdf`
+  (45 págs., estructura ICONTEC: portada, resumen/abstract con palabras clave, contenido y listas numerados,
+  glosario, introducción, 4 capítulos, conclusiones, recomendaciones, bibliografía ICONTEC, anexos con datos crudos).
+- Scripts nuevos en `scripts/trabajo-practico/`: `analiza_medicion.py` (lee los tres libros; FWHM del Excel, ajuste
+  sech² y gaussiano por traza, t de una muestra, Shapiro, Anderson-Darling, Durbin-Watson, potencia, Levene/Bartlett/ANOVA
+  descriptivos → `informe-final/analisis_medicion.json`), `figuras_informe.py` (esquema del autocorrelador, principio,
+  flujo, plan balanceado vs ejecutado, 27 trazas, puntos, orden, normalidad, residuos, piloto, GDD, curva de potencia,
+  tabla 5 de fábrica), `render_informe_final.py` (HTML + KaTeX), `paginas_informe.py` (números de página del
+  contenido en dos pasadas y folio con pymupdf) y `build_informe_final.sh` (Chrome headless, ~1,5 min).
+- Resultados (ajuste sech²): 5 A 213,05 ± 1,86 fs (τ0 107); 6 A 152,26 ± 15,83 (τ0 76); 7 A 151,01 ± 1,77 (τ0 54).
+  t0 = 170,8 / 14,4 / 164,1; P < 10⁻⁶; IC de la diferencia muy fuera de ±10 fs → «desviación» en los tres. Razones
+  1,99 / 2,00 / 2,80. Robusto a FWHM×0,65, gaussiano, Wilcoxon y sin R03.
+- Hallazgos que el informe declara: (1) R03 de 6 A tiene la lectura de 130 µm diez veces baja (2,66e-6 en vez de
+  ≈2,7e-5; error de lectura/transcripción); se conserva por la regla del protocolo y se da el análisis sin ella.
+  (2) Razón ≈ 2,00 exacta en 5 y 6 A: compatible con un error del factor 2 de τ = 2Δx/c (nunca se verificó el brazo);
+  con factor 1 saldrían 106,5 y 76,1 fs (no se rechazaría H0) y 75,5 a 7 A (frente a 70 de la tabla 4). Es la
+  recomendación principal. (3) El día quedó confundido con la corriente; el piloto a 5 A (198,4) frente a la definitiva
+  (213,1) muestra ≈15 fs entre sesiones (Welch P = 0,001). (4) Encendido, temperatura y potencia no se anotaron.
+- Revisado visualmente (pymupdf): corregidos rótulos del esquema, tablas que se partían y la figura de fábrica.
+
+### Pendiente
+- Que Juan Esteban y Sebastián lean el informe; falta la exposición del trabajo práctico (ppt, 12 dic) y revisar si
+  la profesora exige Minitab literal (las salidas se imprimen en formato Minitab pero se calcularon con scipy).
+- Sin commit (no se ha pedido).
 
 ## 2026-11-06 (viernes) — Datos de la medición a 5 A
 

@@ -31,3 +31,6 @@ notas/**/WhatsApp*/
 notas/**/WhatsApp*
 *:Zone.Identifier
 ~$*.xlsx
+
+# Archivos de bloqueo de Office (Word, Excel, PowerPoint)
+~$*

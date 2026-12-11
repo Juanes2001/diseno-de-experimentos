@@ -1,0 +1,582 @@
+{
+ "articulo": {
+  "tabla4": {
+   "filas": [
+    [
+     "S",
+     "2.362",
+     1,
+     "2.362",
+     "6.970",
+     "0.027",
+     true
+    ],
+    [
+     "W",
+     "0.150",
+     1,
+     "0.150",
+     "0.444",
+     "0.522",
+     false
+    ],
+    [
+     "M",
+     "6.132",
+     1,
+     "6.132",
+     "18.096",
+     "0.002",
+     true
+    ],
+    [
+     "SW=PD",
+     "0.052",
+     1,
+     "0.052",
+     "0.153",
+     "0.705",
+     false
+    ],
+    [
+     "SM=DI",
+     "0.383",
+     1,
+     "0.383",
+     "1.129",
+     "0.316",
+     false
+    ],
+    [
+     "PI=WM",
+     "0.077",
+     1,
+     "0.077",
+     "0.227",
+     "0.645",
+     false
+    ]
+   ],
+   "error": [
+    "Error",
+    "3.049",
+    9,
+    "0.339"
+   ],
+   "total": [
+    "Total",
+    "12.205",
+    15
+   ]
+  },
+  "tabla5": {
+   "filas": [
+    [
+     "P",
+     "0.01545",
+     1,
+     "0.01545",
+     "0.852",
+     "0.383",
+     false
+    ],
+    [
+     "M",
+     "0.10553",
+     1,
+     "0.10553",
+     "5.821",
+     "0.042",
+     true
+    ],
+    [
+     "I",
+     "0.01733",
+     1,
+     "0.01733",
+     "0.956",
+     "0.357",
+     false
+    ],
+    [
+     "SP=WD",
+     "0.11126",
+     1,
+     "0.11126",
+     "6.137",
+     "0.038",
+     true
+    ],
+    [
+     "SM=DI",
+     "0.04402",
+     1,
+     "0.04402",
+     "2.428",
+     "0.158",
+     false
+    ],
+    [
+     "SC=PW=MD",
+     "0.01580",
+     1,
+     "0.01580",
+     "0.871",
+     "0.378",
+     false
+    ],
+    [
+     "PM=WI",
+     "0.03213",
+     1,
+     "0.03213",
+     "1.772",
+     "0.220",
+     false
+    ]
+   ],
+   "error": [
+    "Error",
+    "0.14502",
+    8,
+    "0.01813"
+   ],
+   "total": [
+    "Total",
+    "0.48654",
+    15
+   ]
+  },
+  "ecuaciones": {
+   "ec6": {
+    "const": -1.561,
+    "S": -0.096,
+    "M": -0.155
+   },
+   "ec7": {
+    "const": 0.1758,
+    "M": -0.0203,
+    "SP": -0.0208
+   }
+  },
+  "pagina": {
+   "tabla1": 4,
+   "tabla2": 5,
+   "tabla3": 5,
+   "tabla4": 7,
+   "tabla5": 8,
+   "ec1": 5,
+   "ec2_5": 6,
+   "ec6_7": 8
+  }
+ },
+ "recalculo": {
+  "exactitud": {
+   "SST": 12.205,
+   "error_SS": 3.049,
+   "error_gl": 9,
+   "error_MS": 0.3387777777777778,
+   "terminos": [
+    {
+     "termino": "S",
+     "SS": 2.362,
+     "F0": 6.97212200721548,
+     "P": 0.02689271446784431,
+     "efecto_abs": 0.7684399781375251,
+     "coef_implicado": 0.38421998906876254,
+     "pct_sst": 19.35272429332241
+    },
+    {
+     "termino": "W",
+     "SS": 0.15,
+     "F0": 0.4427681206953099,
+     "P": 0.5224747362756197,
+     "efecto_abs": 0.19364916731037085,
+     "coef_implicado": 0.09682458365518543,
+     "pct_sst": 1.2290045063498567
+    },
+    {
+     "termino": "M",
+     "SS": 6.132,
+     "F0": 18.100360774024267,
+     "P": 0.002128465885900565,
+     "efecto_abs": 1.2381437719424995,
+     "coef_implicado": 0.6190718859712497,
+     "pct_sst": 50.24170421958213
+    },
+    {
+     "termino": "SW=PD",
+     "SS": 0.052,
+     "F0": 0.15349294850770742,
+     "P": 0.7043345391472324,
+     "efecto_abs": 0.11401754250991379,
+     "coef_implicado": 0.057008771254956896,
+     "pct_sst": 0.42605489553461695
+    },
+    {
+     "termino": "SM=DI",
+     "SS": 0.383,
+     "F0": 1.1305346015086915,
+     "P": 0.3153566981577289,
+     "efecto_abs": 0.309434968935316,
+     "coef_implicado": 0.154717484467658,
+     "pct_sst": 3.138058172879967
+    },
+    {
+     "termino": "PI=WM",
+     "SS": 0.077,
+     "F0": 0.22728763529025908,
+     "P": 0.6449048018754473,
+     "efecto_abs": 0.13874436925511607,
+     "coef_implicado": 0.06937218462755804,
+     "pct_sst": 0.6308889799262597
+    }
+   ],
+   "modelo_tabla": {
+    "terminos": 6,
+    "SS_modelo": 9.156,
+    "SSE": 3.049,
+    "gl_error": 9,
+    "R2": 75.01843506759525,
+    "R2_ajust": 58.364058445992086,
+    "F0": 4.504427681206953,
+    "gl_modelo": 6,
+    "P": 0.022075405760860537,
+    "suma_terminos_mas_error": 12.205,
+    "SST": 12.205
+   },
+   "modelo_ec6": {
+    "terminos": [
+     "S",
+     "M"
+    ],
+    "SS_modelo": 8.494,
+    "SSE": 3.7110000000000003,
+    "gl_error": 13,
+    "MSE": 0.2854615384615385,
+    "S": 0.5342860081094567,
+    "R2": 69.59442851290454,
+    "R2_ajust": 64.91664828412063,
+    "F0_S": 8.274319590406899,
+    "P_S": 0.01297997106133769,
+    "F0_M": 21.481002425222307,
+    "P_M": 0.00046725266755974113,
+    "F0_modelo": 14.877661007814604,
+    "P_modelo": 0.00043570807505928836
+   }
+  },
+  "repetibilidad": {
+   "SST": 0.48654,
+   "error_SS": 0.14502,
+   "error_gl": 8,
+   "error_MS": 0.0181275,
+   "terminos": [
+    {
+     "termino": "P",
+     "SS": 0.01545,
+     "F0": 0.8522962350020686,
+     "P": 0.38290339077426533,
+     "efecto_abs": 0.062149014473280265,
+     "coef_implicado": 0.031074507236640132,
+     "pct_sst": 3.1754840300900233
+    },
+    {
+     "termino": "M",
+     "SS": 0.10553,
+     "F0": 5.821541856295683,
+     "P": 0.04232373323965301,
+     "efecto_abs": 0.1624269066380321,
+     "coef_implicado": 0.08121345331901605,
+     "pct_sst": 21.689891889669912
+    },
+    {
+     "termino": "I",
+     "SS": 0.01733,
+     "F0": 0.9560060681285341,
+     "P": 0.35683228208523177,
+     "efecto_abs": 0.0658217289350561,
+     "coef_implicado": 0.03291086446752805,
+     "pct_sst": 3.561885970321043
+    },
+    {
+     "termino": "SP=WD",
+     "SS": 0.11126,
+     "F0": 6.137636188111984,
+     "P": 0.03826492525355861,
+     "efecto_abs": 0.16677829595004262,
+     "coef_implicado": 0.08338914797502131,
+     "pct_sst": 22.867595675586795
+    },
+    {
+     "termino": "SM=DI",
+     "SS": 0.04402,
+     "F0": 2.4283547096952143,
+     "P": 0.15777464993768744,
+     "efecto_abs": 0.10490471867366119,
+     "coef_implicado": 0.052452359336830595,
+     "pct_sst": 9.047560323919923
+    },
+    {
+     "termino": "SC=PW=MD",
+     "SS": 0.0158,
+     "F0": 0.8716039167011447,
+     "P": 0.37782883356808833,
+     "efecto_abs": 0.06284902544988268,
+     "coef_implicado": 0.03142451272494134,
+     "pct_sst": 3.2474205615160114
+    },
+    {
+     "termino": "PM=WI",
+     "SS": 0.03213,
+     "F0": 1.7724451799751757,
+     "P": 0.2197665008569,
+     "efecto_abs": 0.08962421547773794,
+     "coef_implicado": 0.04481210773886897,
+     "pct_sst": 6.603773584905661
+    }
+   ],
+   "modelo_tabla": {
+    "terminos": 7,
+    "SS_modelo": 0.34152,
+    "SSE": 0.14502,
+    "gl_error": 8,
+    "R2": 70.19361203600937,
+    "R2_ajust": 44.11302256751757,
+    "F0": 2.6914120219871145,
+    "gl_modelo": 7,
+    "P": 0.09444455240183001,
+    "suma_terminos_mas_error": 0.48654,
+    "SST": 0.48654
+   },
+   "modelo_ec7": {
+    "terminos": [
+     "M",
+     "SP=WD"
+    ],
+    "SS_modelo": 0.21678999999999998,
+    "SSE": 0.26975,
+    "gl_error": 13,
+    "MSE": 0.020749999999999998,
+    "S": 0.14404860290887933,
+    "R2": 44.557487565256714,
+    "R2_ajust": 36.0278702676039,
+    "F0_M": 5.085783132530121,
+    "P_M": 0.04200459392310639,
+    "F0_SP=WD": 5.361927710843374,
+    "P_SP=WD": 0.037556221955786666,
+    "F0_modelo": 5.223855421686747,
+    "P_modelo": 0.021626132852342786
+   }
+  },
+  "coeficientes": [
+   {
+    "respuesta": "Exactitud, ecuación 6",
+    "termino": "S",
+    "coef_articulo": 0.096,
+    "coef_implicado": 0.38421998906876254,
+    "razon": 4.002291552799609
+   },
+   {
+    "respuesta": "Exactitud, ecuación 6",
+    "termino": "M",
+    "coef_articulo": 0.155,
+    "coef_implicado": 0.6190718859712497,
+    "razon": 3.9940121675564497
+   },
+   {
+    "respuesta": "Repetibilidad, ecuación 7",
+    "termino": "M",
+    "coef_articulo": 0.0203,
+    "coef_implicado": 0.08121345331901605,
+    "razon": 4.000662725074683
+   },
+   {
+    "respuesta": "Repetibilidad, ecuación 7",
+    "termino": "SP=WD",
+    "coef_articulo": 0.0208,
+    "coef_implicado": 0.08338914797502131,
+    "razon": 4.009093652645255
+   }
+  ],
+  "pct_error_agrupado": {
+   "exactitud": 24.98156493240475,
+   "repetibilidad": 29.80638796399063
+  },
+  "bonferroni": {
+   "m": 15,
+   "alfa": 0.05,
+   "umbral": 0.0033333333333333335
+  },
+  "porcentajes_niveles": {
+   "carga_pct_capacidad": 28.375,
+   "velocidad_alto_pct_max": 66.66666666666667,
+   "velocidad_bajo_pct_max": 16.666666666666668
+  },
+  "lecturas": {
+   "articulo": 560
+  }
+ },
+ "disenos": {
+  "articulo": {
+   "corridas": 16,
+   "generadores": "D = SPW, I = PWM (rótulos de factores del artículo)",
+   "palabras": [
+    {
+     "palabra": "SPWD",
+     "signo": 1,
+     "longitud": 4
+    },
+    {
+     "palabra": "SMDI",
+     "signo": 1,
+     "longitud": 4
+    },
+    {
+     "palabra": "PWMI",
+     "signo": 1,
+     "longitud": 4
+    }
+   ],
+   "resolucion": 4,
+   "cadenas_dobles": [
+    [
+     "SP",
+     "WD"
+    ],
+    [
+     "SW",
+     "PD"
+    ],
+    [
+     "SM",
+     "DI"
+    ],
+    [
+     "SD",
+     "PW",
+     "MI"
+    ],
+    [
+     "SI",
+     "MD"
+    ],
+    [
+     "PM",
+     "WI"
+    ],
+    [
+     "PI",
+     "WM"
+    ]
+   ],
+   "n_cadenas_dobles": 7,
+   "n_dobles": 15,
+   "coincide_con_deducido": true,
+   "cadenas_ordenadas": [
+    "DS=PW=IM",
+    "IP=MW",
+    "IS=DM",
+    "MP=IW",
+    "MS=DI",
+    "PS=DW",
+    "SW=DP"
+   ]
+  },
+  "opcion_B": {
+   "corridas": 32,
+   "palabras": [
+    {
+     "palabra": "SPWMDI",
+     "signo": 1,
+     "longitud": 6
+    }
+   ],
+   "resolucion": 6,
+   "n_cadenas_dobles": 15,
+   "n_dobles": 15,
+   "principales_y_dobles_mutuamente_ortogonales": true,
+   "columnas_comparadas": 21,
+   "interacciones_control_x_ruido": [
+    "SP",
+    "SW",
+    "PM",
+    "WM",
+    "PD",
+    "WD",
+    "PI",
+    "WI"
+   ],
+   "n_control_x_ruido": 8,
+   "lecturas_con_35": 1120,
+   "gl_triples": 10
+  },
+  "opcion_A": {
+   "corridas": 32,
+   "interno": 8,
+   "externo": 4,
+   "palabras_interno": [
+    {
+     "palabra": "SMDI",
+     "signo": 1
+    }
+   ],
+   "cadenas_dobles_control": [
+    [
+     "SM",
+     "DI"
+    ],
+    [
+     "SD",
+     "MI"
+    ],
+    [
+     "SI",
+     "MD"
+    ]
+   ],
+   "cadenas_dobles_total": [
+    [
+     "SP"
+    ],
+    [
+     "SW"
+    ],
+    [
+     "SM",
+     "DI"
+    ],
+    [
+     "SD",
+     "MI"
+    ],
+    [
+     "SI",
+     "MD"
+    ],
+    [
+     "PW"
+    ],
+    [
+     "PM"
+    ],
+    [
+     "PD"
+    ],
+    [
+     "PI"
+    ],
+    [
+     "WM"
+    ],
+    [
+     "WD"
+    ],
+    [
+     "WI"
+    ]
+   ],
+   "control_x_ruido_libres": true,
+   "lecturas_con_35": 1120
+  }
+ }
+}
