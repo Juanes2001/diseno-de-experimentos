@@ -3,6 +3,114 @@
 Registro de cada sesión de trabajo en el repositorio: qué se hizo, qué decisiones se tomaron y
 qué queda pendiente. La entrada más reciente va arriba.
 
+## 2026-12-11 (tarde) — Informe final, ronda 3: supuestos sobre residuos, potencia y revisión de citas
+
+### Hecho
+- El usuario respondió las 18 respuestas del PDF de comentarios con decisiones; se aplicaron en
+  `scripts/trabajo-practico/render_informe_final.py`, se regeneró el PDF (49 páginas, 25 figuras, 25 tablas) y se
+  trasplantaron al DOCX solo los bloques cambiados (57); texto e imágenes del DOCX coinciden con el de referencia.
+  Respaldos `…_2026-12-11a.pdf` y `…_2026-12-11a.docx` en `trabajo-practico/informe-final/versiones/`.
+- Salió el coeficiente de variación de todo el informe: la dispersión se reporta con S y con el error estándar de la
+  media (0,62 / 0,55 / 0,59 fs con sech²).
+- Los supuestos se verifican sobre los residuos (cada ancho menos la media de su corriente), por corriente: gráfica de
+  residuos contra el orden y Durbin-Watson; gráfica de probabilidad normal de los residuos, Shapiro-Wilk y
+  Anderson-Darling. Los valores numéricos no cambian (restar la media no altera las pruebas). En `figuras_informe.py`,
+  `fig_orden` y `fig_normal` ahora grafican residuos.
+- Salió la sección de análisis de sensibilidad (FWHM × 0,65 y tabla); la prueba de Wilcoxon se conserva dentro de la
+  sección de normalidad como respaldo de 5 A (W = 0, P = 0,0039). La sensibilidad de ±300 fs² por espejo del capítulo 5
+  se dejó (está en una frase que el usuario escribió): pendiente de que confirme.
+- Salió la sección del ANOVA con Levene y Bartlett, y sus llamadas del anexo B.
+- Sección de potencia reescrita (ahora 3.5): con δ = 10 fs y la S del piloto (4,58 fs) la potencia con n = 9 es
+  0,9999; con la σ conservadora (7,13 fs), 0,956; con la S observada, 1,000. Potencia 0,90 exige δ/S = 1,24: σ de
+  8,1 fs para δ = 10 fs, o una diferencia mínima detectable de 2,0 a 2,3 fs (sech²) y 2,3 a 2,6 fs (gaussiana).
+- Sección 4.2 y conclusión 7: se quitó el cálculo de plausibilidad del efecto del día; queda que el día podría ser un
+  factor significativo (alimentación eléctrica, clima) y que no se puede estimar. El piloto solo se usa como fuente de
+  la desviación estándar.
+- Se quitó toda mención de reproducibilidad salvo la recomendación 3 (estudio futuro) y la limitación del barrido a
+  5 A (1,8 anchos).
+- Glosario: entradas nuevas de error estándar de la media, repetibilidad, residuo y TOD; la sección 5.3 explica la
+  importancia del TOD y la tabla de materiales trae su columna.
+- Error corregido en la sección 1.1: decía que un pulso sech² de 54 fs necesita 8,6 nm; son 11,8 nm. Con los 8,5 nm de
+  la tabla 4 de la hoja de fábrica el límite sech² es de unos 75 fs, compatible con los 70 fs de la tabla 4 y no con
+  los 54 fs de la tabla 5; se añadió una frase con esa salvedad en 4.3.3.
+- Revisión de citas contra las fuentes (agente, con los PDF locales y la web): 11 de 17 atribuciones correctas; se
+  corrigieron en el texto: calibración del eje (Diels y Rudolph fig. 9.6 = lámina de vidrio; Donnelly y Grossman =
+  conteo de franjas; se quitó “desplazar el brazo”), tabla de factores de deconvolución (solo Sala 1980, tabla II; la
+  tabla 9.1 de Diels solo trae gaussiana y sech²), cristal grueso (Diels p. 468 para el ancho de banda; Weiner 1983
+  dice que el ancho aparente puede ser mayor o menor), relaciones 3:1 y 8:1 (sec. 9.2), ecs. 1.125 y 1.127, ecs. 5.1 a
+  5.5, Franken solo para la primera observación y la fórmula a Boyd (cap. 2), y las curvas OC de Montgomery 2-4.2 son
+  de dos medias. Los datos de páginas de Diels (652), Gutiérrez (545) y Montgomery (686) quedaron confirmados con los
+  PDF.
+- Presentación (`render_exposicion_final_pptx.py`): 34 diapositivas. Salió la del ANOVA; la de sensibilidad pasó a ser
+  la del respaldo con Wilcoxon (23); residuos en las de supuestos; EE en lugar de CV; potencia, día, limitaciones,
+  conclusiones y recomendaciones como en el informe. Respaldo `versiones/…_2026-12-11a.pptx`.
+
+### Pendiente
+- **Animación en Blender de la autocorrelación (a medias, pausada por el usuario el 11 dic por la noche).** Guion en
+  `scripts/trabajo-practico/blender_autocorrelacion.py` (Blender 5.2 de Windows, en segundo plano; 996 fotogramas a
+  24 fps, 21 posiciones del micrómetro). La prueba de tres fotogramas renderizó sin errores en
+  `C:\Users\Public\autocorr-blender\` (prueba_0020, 0477 y 0960), pero **aún no se han mirado las imágenes**. Falta:
+  revisar la composición, renderizar todo, codificar a MP4 (no hay ffmpeg en WSL; instalar `imageio-ffmpeg` en la
+  venv), guardar el vídeo y el .blend en `trabajo-practico/exposicion-final/animacion/` e insertarlo en una
+  diapositiva nueva de la presentación.
+- Ronda 4 del informe (11 dic, noche), ya aplicada y sin registrar arriba: fecha de portada 12 dic 2026, frase de la
+  lente, sección 1.6 (factores no controlados), 9 % frente a 11–12 %, n = 8 frente a 9, se quitó el FWHM × 0,65 de
+  las tablas 5 y 7, “d observado” del anexo C, frase sobre la decisión y el día en 4.2 y conclusión 7; el usuario
+  borró el párrafo “Archivos” del anexo B y se respetó. Respaldos `…_2026-12-11b`.
+- Abrir el DOCX en Word y actualizar contenido y listas con F9.
+- Confirmar con el usuario: sensibilidad ±300 fs² del capítulo 5 (se dejó) y la frase nueva de 4.3.3 sobre el espectro
+  de 8,5 nm.
+- Sin comprobar en la fuente: fórmula con sinc² en Boyd (2020) y las fórmulas del valor P de Anderson-Darling en
+  D'Agostino y Stephens (1986); Birch y Downs (1993) tiene una corrección de 1994 sin citar.
+- `trabajo-practico/informe-final/respuestas-comentarios-informe-final.pdf` describe el informe de la ronda 2 (aún
+  habla de CV, ANOVA y sensibilidad): no se actualizó.
+- `trabajo-practico/dispersion/estimacion-dispersion.md` sigue desactualizado.
+- Nada del 11 dic tiene commit (no se ha pedido).
+- Entrega del 12 dic: informe (doc) y presentación (ppt) a doe_unal@yahoo.com.
+
+## 2026-12-10/11 — Comentarios del informe final (rondas 1 y 2), fecha de 7 A y presentación
+
+### Hecho
+- 10 dic: primera ronda de comentarios de Word del informe final aplicada; la lectura del “factor 2” se cambió por
+  “la razón medido/fábrica no es constante (1,99 / 2,07 / 2,80): ensanchamiento que depende del pulso, no error de
+  escala del eje”, en el informe y en la presentación; la sesión de 7 A quedó como jueves 29 de octubre de 2026 en
+  informe y presentación (el libro `Medicion_7A_Autocorrelador.xlsx` aún dice “sábado 31 oct” en la hoja Registro:
+  dato crudo, no se tocó). Commit `8350e56` y push; el `.gitignore` ahora ignora `~$*`.
+- 11 dic: segunda ronda, 36 comentarios (18 de cambio y 18 de pregunta “No escrito”) más dos ediciones de texto del
+  usuario, que se conservaron (frase de la limitación de dispersión y título “Recomendaciones y futuros pasos”).
+- Cambios aplicados en `scripts/trabajo-practico/render_informe_final.py`: se eliminó la hoja de fábrica
+  “reinterpretada” (τ0,G) de todo el informe, los valores de fábrica quedan fijos en 107, 76 y 54 fs para las dos
+  formas; se quitaron las menciones de Minitab y las salidas de la prueba t ahora son de Python
+  (scipy.stats.ttest_1samp), con un listado de las llamadas en el anexo B; se quitó la sección 3.8 (comparación con el
+  piloto) y lo que dependía de ella (15 fs entre sesiones, “5,6 a 7,2 veces”); se quitó la figura de residuos; se
+  agregó la sección 1.3.2 “Cómo se calcula el GDD de un montaje”; el capítulo 5 se simplificó (sin TOD ni GVM en el
+  cuerpo) y se redujeron columnas en las tablas de todo el informe; limitaciones y recomendaciones según los
+  comentarios (la recomendación final es un diseño robusto en lugar de un factorial).
+- Dispersión (`scripts/trabajo-practico/estima_dispersion.py`, JSON regenerado): el aire ya no se cuenta (≈ 22 fs² por
+  metro, despreciable) y la forma gaussiana entra con el mismo ancho de fábrica. GDD de referencia 1469 fs² por brazo;
+  explica 11 / 23 / 31 % (sech²) y 5 / 17 / 34 % (gaussiana) a 5 / 6 / 7 A.
+- Resultado: PDF de 50 páginas, 25 figuras y 26 tablas. El DOCX del usuario no se regeneró: se trasplantaron por
+  bloques solo los párrafos, tablas y figuras que cambiaron frente a un DOCX de referencia, y se quitaron los
+  comentarios; el texto coincide con el de referencia. Respaldos en `trabajo-practico/informe-final/versiones/`
+  (`…_comentarios_2026-12-11.docx`, `…_2026-12-10.pdf`).
+- Respuestas a las 18 preguntas: `trabajo-practico/informe-final/respuestas-comentarios-informe-final.pdf`
+  (10 páginas), generado con `scripts/trabajo-practico/build_respuestas_comentarios_informe.sh`.
+- Bibliografía: 25 referencias, todas citadas en el texto; salió Malitson (1965) porque la sílice ya no entra en el
+  cálculo y entró D'Agostino y Stephens (1986), que el anexo B citaba sin entrada. Un agente verificó con Crossref y
+  catálogos que todas existen; los 14 artículos coinciden exactamente.
+- Presentación (`render_exposicion_final_pptx.py`, 35 diapositivas) actualizada con los mismos cambios: diapositivas
+  5, 16, 22, 25, 28, 29, 31, 32, 33 y 34 y sus notas. Respaldo `versiones/…_2026-12-10.pptx`.
+
+### Pendiente
+- Abrir el DOCX en Word y actualizar contenido y listas con F9.
+- `trabajo-practico/dispersion/estimacion-dispersion.md` quedó desactualizado (todavía cuenta 1 m de aire y la
+  gaussiana reinterpretada).
+- Datos menores de la bibliografía sin comprobar: número de páginas de Gutiérrez–De la Vara (545 p.) y de Diels y
+  Rudolph (652 frente a 680 de la editorial), y la hoja de datos Carmel X-780 Rev. E de Calmar, que no se localizó en
+  línea.
+- Confirmar con el cuaderno la lectura de 7 A R07 a 90 µm (9,798e-6).
+- Entrega del 12 dic: informe (doc) y presentación (ppt) a doe_unal@yahoo.com.
+
 ## 2026-12-09/10 — Ajuste gaussiano y dispersión en el informe final y la presentación; revisión de cifras
 
 ### Hecho

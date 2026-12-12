@@ -255,7 +255,7 @@ def fig_residuos(glob):
         ax.plot(k[idx], [o[i]["res"] for i in idx], "o-", color=COLC[c], ms=7, lw=1.2, mec="white", label=CUR[c])
     ax.axhline(0, color=C_MUTED, lw=1)
     ax.set_xlabel("Orden cronológico de medición (27 → 28 → 29 de octubre)")
-    ax.set_ylabel("τp − media de su corriente (fs)")
+    ax.set_ylabel("Residuo: τp − media de su corriente (fs)")
     ax.set_ylim(-4.6, 4.6); ax.legend(fontsize=11.5, loc="lower right", ncol=3); grid(ax)
     fig.tight_layout()
     return guarda(fig, "residuos")
@@ -265,14 +265,14 @@ def fig_normal(R):
     fig, axs = plt.subplots(1, 3, figsize=(12.0, 3.3))
     for ax, c in zip(axs, ("I1", "I2", "I3")):
         p = R[c]
-        v = np.sort(np.array(p["valores"]))
+        v = np.sort(np.array(p["valores"])) - p["media"]
         z = np.array(p["z_normal"])
         ax.plot(v, z, "o", color=COLC[c], ms=8, mec="white", mew=1, zorder=3)
         sl, ic, *_ = stats.linregress(v, z)
         xx = np.linspace(v.min(), v.max(), 10)
         ax.plot(xx, ic + sl * xx, color=C_MUTED, lw=1.3)
         ax.set_title(f"{CUR[c]}", fontsize=13.5, loc="left", color=COLC[c], fontweight="bold")
-        ax.set_xlabel("τp (fs)", fontsize=12); grid(ax, "both")
+        ax.set_xlabel("Residuo (fs)", fontsize=12); grid(ax, "both")
         ax.tick_params(labelsize=11)
     axs[0].set_ylabel("Puntuación normal z")
     fig.tight_layout()
@@ -396,10 +396,10 @@ def fig_dispersion(DR):
     """Dos paneles (sech² y gaussiana): por nivel, valor de la hoja de fábrica, lo que reportaría el autocorrelador según la
     estimación de dispersión (ajuste con GVM) y lo medido. Cifras del JSON de la estimación."""
     niveles = ["5 A", "6 A", "7 A"]
-    series = [("hoja de fábrica (τ₀ o τ₀,G)", "tau_entrada_fs", C_RED), ("autocorrelador, según la estimación", "tau_ajustado_con_GVM_fs", C_VIO),
+    series = [("hoja de fábrica (τ₀)", "tau_entrada_fs", C_RED), ("autocorrelador, según la estimación", "tau_ajustado_con_GVM_fs", C_VIO),
               ("medido", "tau_medido_fs", C_INK)]
     fig, axs = plt.subplots(1, 2, figsize=(12.0, 3.7), sharey=True)
-    for ax, (forma, tit) in zip(axs, (("sech2", "Pulso sech² (forma de la hoja)"), ("gauss", "Pulso gaussiano (τ₀,G = τ₀ · 0,7071/0,65)"))):
+    for ax, (forma, tit) in zip(axs, (("sech2", "Pulso sech² (forma de la hoja)"), ("gauss", "Pulso gaussiano (mismo τ₀ de la hoja)"))):
         w = 0.26
         for j, (lab, clave, col) in enumerate(series):
             x = np.arange(3) + (j - 1) * (w + 0.02)
@@ -426,16 +426,6 @@ def build():
     dias, res_all, glob, K = A["dias"], A["resumen"], A["globales"], A["constantes"]
     R = res_all["fit_sech"]["por_corriente"]
     RG = res_all["fit_gauss"]["por_corriente"]
-    F_G, F_S = A["constantes"]["F_GAUSS"], A["constantes"]["F_SECH"]
-    # --- gaussiano con τ0 reinterpretado: τ0,G = τ0 · F_GAUSS / F_SECH (misma forma que el ajuste) ---
-    tauG = {c: RG[c]["tau0"] * F_G / F_S for c in RG}
-    ref2 = {}
-    for c in RG:
-        v = np.array(RG[c]["valores"]); n = v.size; m = v.mean(); s_ = v.std(ddof=1); se = s_ / np.sqrt(n)
-        t0 = (m - tauG[c]) / se
-        tc = stats.t.ppf(0.975, n - 1)
-        ref2[c] = {"media": m, "S": s_, "dif": m - tauG[c], "t0": t0, "P": 2 * stats.t.sf(abs(t0), n - 1),
-                   "IC": [m - tc * se - tauG[c], m + tc * se - tauG[c]], "razon": m / tauG[c]}
     DR = DJ["un_paso_sech2_vs_gauss"]["lente LA1131-B (5,3 mm), espejos sin dispersión"]
     DR3 = DJ["un_paso_sech2_vs_gauss"]["lente LA1131-B (5,3 mm), BB1-E03 con +300 fs² por reflexión"]
     pct = lambda D, forma: [100 * D["resultados"][forma][n]["fraccion_del_ensanche_explicada"] for n in ("5 A", "6 A", "7 A")]
@@ -446,8 +436,6 @@ def build():
     parte = lambda pref: next(v for k, v in pp.items() if k.startswith(pref))
     gdd_cubo, gdd_lente = parte("cubo"), parte("lente")
     RF = res_all["fwhm_sech"]["por_corriente"]
-    an = res_all["fit_sech"]["anova"]
-    lev, bart = res_all["fit_sech"]["levene"], res_all["fit_sech"]["bartlett"]
     pil = P["resumen"]["fit_sech|sin_R01"]
     pilc = pil["por_corriente"]
     tcrit = R["I1"]["t_crit"]
@@ -461,12 +449,14 @@ def build():
         n = v.size; m = v.mean(); s = v.std(ddof=1); se = s / np.sqrt(n)
         t0 = (m - R[c]["tau0"]) / se
         fac1[c] = {"media": m, "S": s, "t0": t0, "P": 2 * stats.t.sf(abs(t0), n - 1), "IC": [m - tcrit * se, m + tcrit * se]}
-    pv1 = np.array(pilc["I1"]["valores"]); dv1 = np.array(R["I1"]["valores"])
-    welch = stats.ttest_ind(dv1, pv1, equal_var=False)
-    dfw = (dv1.var(ddof=1) / 9 + pv1.var(ddof=1) / 5) ** 2 / ((dv1.var(ddof=1) / 9) ** 2 / 8 + (pv1.var(ddof=1) / 5) ** 2 / 4)
     pot = {c: potencia(9, 10 / R[c]["S"]) for c in R}
     pot9 = potencia(9, pil["d"])
-    dif_piloto = r1["media"] - pilc["I1"]["media"]
+    wilG = {c: stats.wilcoxon(np.array(RG[c]["valores"]) - RG[c]["tau0"]) for c in R}
+    S_pil = pilc["I1"]["S"]
+    pot_pil = potencia(9, 10 / S_pil)
+    from scipy import optimize as _opt
+    d90 = _opt.brentq(lambda d: potencia(9, d) - 0.90, 0.3, 4)
+    gdd_aire_m = DJ["GDD_aire_1m_fs2"]
     r2_todas = [t["fit_sech"]["r2"] for c in dias for t in dias[c]["trazas"]]
     n_r2 = sum(x >= 0.997 for x in r2_todas)
     assert len(r2_todas) == 27 and n_r2 == 27, (len(r2_todas), n_r2)
@@ -489,14 +479,14 @@ def build():
     dif_max = max(R[c]["dif"] for c in R)
     gauss_pct = [100 * (RG[c]["media"] / R[c]["media"] - 1) for c in R]
     fwhm_pct = [100 * (RF[c]["media"] / R[c]["media"] - 1) for c in R]
-    cv_rep = (min(R[c]["CV"] for c in R), max(R[c]["CV"] for c in R))
+    ee_rep = (min(R[c]["EE"] for c in R), max(R[c]["EE"] for c in R))
 
     # --- figuras ---
     rp.icono(os.path.join(FIGDIR, "icono.png"))
     for src in ("pulso", "escala", "deconv", "ishikawa"):
         shutil.copy(os.path.join(FIG17, src + ".png"), os.path.join(FIGDIR, src + ".png"))
     fig_portada(A); fig_esquema(); fig_fabrica(); fig_plan(A); fig_trazas(A); fig_puntos(R)
-    fig_residuos(glob); fig_normal(R); fig_ic(R); fig_oc(R, pil["sigma"]); fig_piloto(R, pilc); fig_razon(R); fig_potencia_n(pil); fig_dispersion(DR)
+    fig_residuos(glob); fig_normal(R); fig_ic(R); fig_oc(R, pil["sigma"]); fig_razon(R); fig_potencia_n(pil); fig_dispersion(DR)
     _, f_mal = fig_r03(A)
 
     N = {
@@ -530,7 +520,7 @@ def build():
             "objetivos: describir la física y el paso de la traza al ancho; fijar el número de réplicas con la curva de "
             "operación característica y un piloto; medir con un procedimiento fijo y ajuste sech²; verificar los "
             "supuestos y decidir con la prueba t y el intervalo frente a ±10 femtosegundos; y discutir potencia, "
-            "limitaciones y explicaciones. Como alcance: no se midió el espectro ni se calibró el eje de retardo."),
+            "limitaciones y explicaciones. Como alcance: una corriente por día, y la temperatura y la humedad no se registraron."),
         6: ("Un pulso láser es una portadora óptica, que oscila muy rápido, modulada por una envolvente lenta. Lo que se "
             "mide es la intensidad, proporcional al cuadrado de la envolvente, y el ancho de pulso tau p es el ancho a "
             "media altura de esa intensidad. Se mide en femtosegundos: 10 a la menos 15 segundos. Hay dos formas de "
@@ -556,7 +546,7 @@ def build():
             "0,7071. En la figura, una misma traza de 100 femtosegundos daría 70,7 con forma gaussiana y 64,8 con sech², "
             "una diferencia cercana a 9 %; por eso hay que usar la forma que usó el fabricante. Como el barrido es "
             "grueso, 66,7 femtosegundos por paso, el estimador principal es el ajuste de mínimos cuadrados de toda la "
-            "traza; el FWHM interpolado por 0,65 es la comprobación."),
+            "traza."),
         10: ("El ancho medido cambia porque el pulso cambia o porque la medición lo deforma. Hay factores de la fuente, "
              "como bombeo y alineación; de la propagación, como el vidrio atravesado; del proceso no lineal, como el "
              "espesor del cristal; de la geometría y el retardo, como la calibración; de la detección y de la "
@@ -571,7 +561,7 @@ def build():
              "es el diseño de comparación simple de una media frente a un valor especificado con varianza desconocida, "
              "el caso 2 de Montgomery, sección 2-4.6. Como cada corriente tiene su patrón, hay tres comparaciones "
              "independientes. No nos interesa si las medias difieren entre corrientes, eso ya se sabe, sino si cada una "
-             "coincide con su patrón. El factorial queda como trabajo futuro."),
+             "coincide con su patrón. El estudio de esos factores, con un diseño robusto, queda como trabajo futuro."),
         12: ("El modelo es de tres muestras independientes: cada observación es la media de su corriente más un error "
              "normal. Las hipótesis son H cero: mu igual al valor de fábrica, frente a H A: mu distinta, de dos colas, "
              "porque el patrón es un valor medido de este láser, no un máximo: un pulso más corto también diría que algo "
@@ -606,35 +596,34 @@ def build():
              f"{fecha_corta(dias['I3']['fecha'])} a 7 A. Cada traza duró unos 6,6 a 6,7 minutos y las 27 resultaron "
              "válidas. Con ese plan el día queda confundido con la corriente: la desviación de cada corriente mide "
              "solo la repetibilidad dentro de la sesión, y cualquier diferencia entre sesiones se suma a la diferencia "
-             "frente al patrón. El asterisco en 6 A es porque la hora de fin de R09 se anotó igual a la de inicio."),
+             "frente al patrón."),
         17: ("Se obtuvieron las 27 trazas, todas con 22 lecturas y todas válidas. Aquí hay una representativa de cada "
              "corriente con su ajuste sech². El ajuste describe las 27 trazas con R² mayor o igual a "
              f"{f1(r2_min, 4)}; el R² de cada traza fue el control con que revisamos los libros, y lo retomamos entre las "
              "dificultades. El pico de la señal queda muy por encima del nivel de las alas, y las trazas de 6 y 7 "
-             "amperios cubren más de dos anchos de autocorrelación a cada lado. A 5 amperios el barrido cubrió 1,8 "
-             "anchos a la derecha del pico, por debajo del mínimo de 2 del protocolo; lo declaramos como limitación."),
+             "amperios cubren más de dos anchos de autocorrelación a cada lado."),
         18: (f"A 5 amperios la media es {f1(r1['media'], 2)} fs con S de {f1(r1['S'], 2)}; a 6, {f1(r2['media'], 2)} con "
              f"S de {f1(r2['S'], 2)}; a 7, {f1(r3['media'], 2)} con S de {f1(r3['S'], 2)}. Dos cosas se ven. La "
-             f"dispersión es muy pequeña en las tres corrientes, con coeficiente de variación de {f1(cv_rep[0], 2)} a "
-             f"{f1(cv_rep[1], 2)} %, menor incluso que la del piloto. Y las medias quedan muy lejos de fábrica: en el "
+             f"dispersión es muy pequeña en las tres corrientes, con error estándar de la media de {f1(ee_rep[0], 2)} a "
+             f"{f1(ee_rep[1], 2)} fs. Y las medias quedan muy lejos de fábrica: en el "
              "diagrama, el cuadrado negro es la media y la raya roja el valor del fabricante. La razón entre lo medido "
              f"y lo esperado es {f1(r1['razon'], 2)}, {f1(r2['razon'], 2)} y {f1(r3['razon'], 2)}. Con el ajuste gaussiano, que "
              f"mostramos al lado, las medias son {f1(RG['I1']['media'], 2)}, {f1(RG['I2']['media'], 2)} y "
              f"{f1(RG['I3']['media'], 2)} fs, con S de {f1(RG['I1']['S'], 2)}, {f1(RG['I2']['S'], 2)} y "
              f"{f1(RG['I3']['S'], 2)} fs: la forma supuesta cambia el nivel, no la dispersión."),
-        19: ("Primer supuesto de la prueba t: independencia. La prueba gráfica son los residuos, τp menos la media de su "
+        19: ("Los supuestos se verifican sobre los residuos del modelo, cada ancho menos la media de su corriente. "
+             "Primer supuesto de la prueba t: independencia. La prueba gráfica son los residuos, τp menos la media de su "
              "corriente, en orden cronológico; no muestran tendencia ni rachas dentro de ninguna sesión. La prueba "
              f"analítica es Durbin-Watson: {f1(r1['DW'], 2)} a 5 A, {f1(r2['DW'], 2)} a 6 A y {f1(r3['DW'], 2)} a 7 A, y "
              f"{f1(glob['DW_global'], 2)} en conjunto; cercanos a 2, sin autocorrelación de primer orden. Una salvedad: "
              "como las corrientes se midieron una por día y no se sortearon, la independencia entre niveles descansa en "
              "que no hubo deriva entre sesiones."),
-        20: ("Segundo supuesto: normalidad. Prueba gráfica: las gráficas de probabilidad normal. Analítica: "
+        20: ("Segundo supuesto: normalidad, también sobre los residuos. Prueba gráfica: las gráficas de probabilidad normal de los residuos. Analítica: "
              f"Shapiro-Wilk y Anderson-Darling. A 6 A no hay evidencia contra la normalidad, Shapiro-Wilk P de "
              f"{f1(r2['shapiro_P'], 3)}, y a 7 A tampoco, P de {f1(r3['shapiro_P'], 3)}. A 5 A, Shapiro-Wilk da P de "
-             f"{f1(r1['shapiro_P'], 3)}: los nueve valores caben en 5 fs, con dos réplicas en 216 y el resto entre 211 y "
-             "214; en la gráfica siguen la recta y, con 2 fs de dispersión frente a una diferencia de 106, la decisión no "
-             "depende de este supuesto. Como la normalidad a 5 A es dudosa, añadimos Wilcoxon como respaldo en el "
-             f"análisis de sensibilidad. Con el ajuste gaussiano, Shapiro-Wilk da P de {f1(RG['I1']['shapiro_P'], 3)} a 5 A, "
+             f"{f1(r1['shapiro_P'], 3)}: dos de los nueve residuos valen cerca de +3 fs y los otros siete quedan entre −1,8 y +0,4, "
+             "lo que con nueve datos basta para apartar la prueba. La normalidad es dudosa a 5 A, y por eso la prueba t se respalda "
+             f"con Wilcoxon, en la diapositiva 23. Con el ajuste gaussiano, Shapiro-Wilk da P de {f1(RG['I1']['shapiro_P'], 3)} a 5 A, "
              f"{f1(RG['I2']['shapiro_P'], 3)} a 6 A y {f1(RG['I3']['shapiro_P'], 3)} a 7 A; comparados con 0,05, el patrón "
              "es el mismo: 5 A queda justo por debajo y 6 y 7 A no dan evidencia contra la normalidad."),
         21: (f"La prueba central, con el estimador principal. H cero: mu igual al valor de fábrica; H A: distinta. Con "
@@ -643,49 +632,39 @@ def build():
              "10 a la menos 6: se rechaza H cero. Los intervalos del 95 % de la diferencia, "
              f"+{f1(r1['IC'][0] - 107)} a +{f1(r1['IC'][1] - 107)}, +{f1(r2['IC'][0] - 76)} a +{f1(r2['IC'][1] - 76)} y "
              f"+{f1(r3['IC'][0] - 54)} a +{f1(r3['IC'][1] - 54)} fs, quedan por fuera de ±10: desviación en los tres. "
-             "Se calculó en Python con scipy. En Minitab la ruta equivalente es Estadísticas, Estadísticas básicas, "
-             "t de 1 muestra; no mostramos salidas de Minitab porque no se usó."),
-        22: ("Quisimos estimar el ancho con las dos formas y aplicar a cada una la misma prueba. El sech² sigue siendo "
-             "la forma de referencia para decidir, porque es la del fabricante, con factor 0,65; el gaussiano, con factor "
-             "0,7071, se muestra completo al lado. Para el gaussiano hay dos referencias. La primera es el τ₀ de la hoja tal "
-             "cual, 107, 76 y 54 fs. La segunda reinterpreta ese τ₀ con la misma forma: τ₀,G es τ₀ por 0,7071 sobre 0,65, es "
-             f"decir {f1(tauG['I1'])}, {f1(tauG['I2'])} y {f1(tauG['I3'])} fs. Con la hoja tal cual, t cero va de "
-             f"{f1(min(RG[c]['t0'] for c in RG), 1)} a {f1(max(RG[c]['t0'] for c in RG), 1)}; con la referencia "
-             f"reinterpretada, de {f1(min(ref2[c]['t0'] for c in ref2), 1)} a {f1(max(ref2[c]['t0'] for c in ref2), 1)}, siempre con 8 grados de "
-             f"libertad y P menor que 10 a la menos 6. Los intervalos del 95 % de la diferencia quedan fuera de ±10 fs en los "
-             f"seis casos, y la razón medido sobre referencia va de {f1(min(ref2[c]['razon'] for c in ref2), 2)} a "
-             f"{f1(max(RG[c]['razon'] for c in RG), 2)}. La decisión es la misma con las dos formas y las dos referencias. "
-             "Los cálculos de la referencia reinterpretada se hicieron en Python con scipy a partir de las nueve réplicas "
-             "de cada corriente."),
-        23: ("Para ver si la conclusión depende del cálculo, repetimos la prueba de dos maneras: con el FWHM por 0,65 "
-             "y con Wilcoxon, que no exige normalidad y respalda la normalidad dudosa a 5 A; el ajuste gaussiano tiene su propia "
-             "diapositiva, la anterior. Con "
-             f"Wilcoxon, las nueve diferencias tienen el mismo signo y P es {f1(wil['I1'].pvalue, 4)}, el menor valor "
-             f"posible con n igual a 9. Con el FWHM las medias cambian entre +{f1(min(fwhm_pct), 0)} % y +{f1(max(fwhm_pct), 0)} % "
-             "respecto al ajuste sech², pero siempre se rechaza H cero con P muy pequeño y el intervalo queda fuera de "
-             "±10 fs. La conclusión es robusta frente al estimador, la forma supuesta y la prueba."),
-        24: (f"Con n igual a 9 y la S observada, la potencia para una diferencia de 10 fs es {f1(pot['I1'], 3)} a 5 A, "
-             f"{f1(pot['I2'], 3)} a 6 A y {f1(pot['I3'], 3)} a 7 A; las diferencias detectables con potencia 0,90 son "
-             f"{f1(r1['delta_det'])}, {f1(r2['delta_det'], 2)} y {f1(r3['delta_det'])} fs. En las tres corrientes la "
-             f"precisión supera con mucho la planeada, que partía de {f1(pil['sigma'], 2)} fs: la S observada va de "
-             f"{f1(S_min, 2)} a {f1(S_max, 2)} fs. Dicho de otro modo, la prueba habría detectado diferencias de "
-             f"{f1(dd_min, 0)} a {f1(dd_max, 0)} fs; la diferencia real es de decenas de femtosegundos. El diseño "
-             "cumplió con holgura."),
-        25: (f"Dos diagnósticos descriptivos. A la izquierda, el ANOVA de un factor: las medias difieren entre corrientes, "
-             f"F cero de {f1(an['F'], 2)} con 2 y 24 grados de libertad y P menor que 0,0001. Las pruebas de "
-             f"homogeneidad de varianzas no rechazan la igualdad: Levene P de {f1(lev[1], 3)} y Bartlett P de "
-             f"{f1(bart[1], 3)}. A la derecha, el piloto con el mismo montaje: a 7 A coincide con la definitiva dentro "
-             f"de 2 fs y a 6 A dentro de {f1(abs(r2['media'] - pilc['I2']['media']), 0)}. A 5 A la definitiva dio "
-             f"{f1(r1['media'])} fs, {f1(dif_piloto)} más que el piloto; Welch: t de {f1(welch.statistic, 2)}, "
-             f"{f1(dfw, 1)} grados de libertad, P de {f1(welch.pvalue, 4)}. Entre un día y otro el ancho cambió más que "
-             "entre réplicas del mismo día."),
+             "Todo se calculó en Python con scipy."),
+        22: ("Quisimos estimar el ancho con las dos formas y aplicar a cada una la misma prueba, frente a los mismos valores de la "
+             "hoja de fábrica: 107, 76 y 54 fs. Los datos del fabricante son el patrón fijo; lo que cambia es la forma con que "
+             "leemos nuestras trazas. El sech² sigue siendo la forma de referencia para decidir, porque es la del fabricante, con "
+             "factor 0,65; el gaussiano, con factor 0,7071, se muestra completo al lado. Con el gaussiano, t cero va de "
+             f"{f1(min(RG[c]['t0'] for c in RG), 1)} a {f1(max(RG[c]['t0'] for c in RG), 1)}, con 8 grados de libertad y P menor que "
+             "10 a la menos 6. Los intervalos del 95 % de la diferencia quedan fuera de ±10 fs en los tres niveles, y la razón "
+             f"medido sobre fábrica va de {f1(min(RG[c]['razon'] for c in RG), 2)} a {f1(max(RG[c]['razon'] for c in RG), 2)}. La decisión "
+             "es la misma con las dos formas. De las dos, la sech² es la que queda más cerca de la hoja: sus diferencias son de "
+             f"{f1(R['I1']['dif'], 0)}, {f1(R['I2']['dif'], 0)} y {f1(R['I3']['dif'], 0)} fs, frente a {f1(RG['I1']['dif'], 0)}, "
+             f"{f1(RG['I2']['dif'], 0)} y {f1(RG['I3']['dif'], 0)} fs con la gaussiana."),
+        23: ("Como la normalidad quedó en duda a 5 A, respaldamos la prueba t con la prueba de Wilcoxon de rangos con signo, "
+             "que no supone normalidad; esa es la razón de usarla. Se calculan las diferencias de cada réplica frente al valor de "
+             "fábrica, se ordenan por tamaño y se suman los rangos de las positivas y de las negativas. En las tres corrientes y "
+             "con las dos formas, las nueve diferencias son positivas: el estadístico W es cero y el valor P es "
+             f"{f1(wil['I1'].pvalue, 4)}, dos entre 512, el menor valor posible con n igual a 9. Wilcoxon rechaza H cero en los "
+             "tres niveles, igual que la prueba t: la duda sobre la normalidad a 5 A no cambia la decisión."),
+        24: ("La potencia es la probabilidad de rechazar H cero cuando la diferencia verdadera es δ. Con δ de 10 fs y la "
+             f"desviación estándar medida en el piloto, {f1(S_pil, 2)} fs, la potencia con nueve réplicas es {f1(pot_pil, 4)}: "
+             f"prácticamente 100 %. Con la σ conservadora con que fijamos n, {f1(pil['sigma'], 2)} fs, es {f1(pot9, 3)}, y con la S "
+             f"observada es {f1(pot['I1'], 3)} en las tres corrientes. Eso significa que, si el ancho verdadero difiriera del de "
+             "fábrica en 10 fs, la prueba lo detectaría casi con certeza. Para que la potencia fuera de solo 0,90 haría falta "
+             f"que δ sobre S fuera {f1(d90, 2)}: con δ de 10 fs, una desviación estándar de {f1(10 / d90, 1)} fs, unas cuatro veces la "
+             f"observada; o, con la S observada, una diferencia de solo {f1(dd_min, 1)} a {f1(dd_max, 1)} fs. Esa es la diferencia "
+             "mínima detectable: no es una diferencia observada, sale de la curva de potencia. La diferencia real es de decenas "
+             "de femtosegundos. El diseño cumplió con holgura."),
         26: (f"En su propio terreno el resultado es inequívoco: en los tres niveles la media difiere de fábrica, con t "
              f"cero de {f1(min(R[c]['t0'] for c in R), 0)} a {f1(max(R[c]['t0'] for c in R), 0)} frente a {f1(tcrit, 2)}, "
              f"y los intervalos empiezan en +{f1(min(R[c]['IC'][0] - R[c]['tau0'] for c in R))} fs, {f1(veces_banda, 0)} "
              "veces la banda de ±10. Ningún supuesto en duda cambia esa lectura. Lo que la prueba no dice es por qué: "
              "H cero compara lo que mide el autocorrelador con lo que midió el fabricante, así que rechazarla significa "
              "que láser más montaje más procedimiento no reproduce el valor de fábrica, no que el láser haya cambiado. "
-             "Separarlos exige información que no recogimos, sobre todo el espectro del láser."),
+             "Lo que permite separarlos es, sobre todo, el espectro del láser."),
         27: (f"Las razones medido sobre fábrica son {f1(r1['razon'], 2)}, {f1(r2['razon'], 2)} y {f1(r3['razon'], 2)}, "
              "y lo importante es que no son constantes. Entre 5 y 7 A la hoja de fábrica se acorta a la mitad, de 107 a "
              f"54 fs, mientras que lo medido solo baja de {f1(r1['media'])} a {f1(r3['media'])} fs. Un error de escala del eje "
@@ -699,26 +678,25 @@ def build():
              f"con los 70 fs de la tabla 4 de la hoja, en lugar de 54, la razón a 7 A sería {f1(r3['media'] / 70, 2)} y el patrón "
              "sería menos claro; por eso también conviene aclarar esa discrepancia con Calmar."),
         28: ("Sea cual sea la causa, el experimento caracteriza la técnica tal como está montada. La repetibilidad dentro "
-             f"de una sesión es de {f1(S_min, 2)} a {f1(S_max, 2)} femtosegundos, CV de {f1(cv_rep[0], 1)} a "
-             f"{f1(cv_rep[1], 1)} %, con solo 22 lecturas, gracias al ajuste de toda la traza. La forma supuesta pesa más "
-             f"que el ruido: el ajuste gaussiano da +{f1(min(gauss_pct), 0)} a +{f1(max(gauss_pct), 0)} % que el sech², y "
-             f"el FWHM interpolado da +{f1(min(fwhm_pct), 0)} a +{f1(max(fwhm_pct), 0)} %. Y el cambio de "
-             f"{f1(dif_piloto)} fs entre sesiones a 5 A indica que la reproducibilidad entre días, del orden de 15 fs, "
-             "domina la incertidumbre del método, no el ruido de lectura. Esa cifra viene de una sola comparación, "
-             "piloto frente a definitiva a 5 A."),
+             f"de una sesión es de {f1(S_min, 2)} a {f1(S_max, 2)} femtosegundos, con error estándar de la media de {f1(ee_rep[0], 2)} a "
+             f"{f1(ee_rep[1], 2)} fs, con solo 22 lecturas, gracias al ajuste de toda la traza. La forma supuesta pesa más "
+             f"que el ruido: el ajuste gaussiano da +{f1(min(gauss_pct), 0)} a +{f1(max(gauss_pct), 0)} % que el sech². "
+             f"La prueba detectaría diferencias de {f1(dd_min, 1)} a {f1(dd_max, 1)} fs con potencia 0,90. "
+             "Y el R² de cada traza sirvió como control: fue lo que detectó el error de digitación de la traza R03."),
         29: ("Aquí presentamos una estimación por cálculo, no una medición: cuánto se ensancha el pulso al pasar por los elementos "
              "del propio autocorrelador antes de llegar al cristal. Hay tres tipos de información y los separamos. Dato de "
              "catálogo: el espesor de 25,4 mm del cubo divisor BS014, el espesor central de 5,3 mm de la lente LA1131-B y las "
              "referencias de los espejos. Cálculo: el GDD de cada vidrio sale de su ecuación de Sellmeier, derivando la fase; "
              f"el cubo da {f1(gdd_cubo, 0)} fs², la lente {f1(gdd_lente, 0)}, el cristal hasta la mitad "
-             f"{f1(parte('BBO'), 0)} y 1 m de aire {f1(parte('aire'), 0)}, para un total de {f1(gdd_tot, 0)} fs² por brazo. "
+             f"{f1(parte('BBO'), 0)}, para un total de {f1(gdd_tot, 0)} fs² por brazo. El aire, con unos {f1(gdd_aire_m, 0)} fs² por metro, "
+             "es despreciable frente al vidrio y no se cuenta. "
              "Supuesto: los espejos, porque Thorlabs no publica GDD ni del PF10-03-P01 ni del BB1-E03, y del BB1-E03 dice "
              "textualmente que no sirve para aplicaciones ultrarrápidas; entran con cero y, como sensibilidad, con ±300 fs² "
              "por reflexión. La lente también es un supuesto: no sabemos cuál hay en el montaje, elegimos la LA1131-B por ser "
              "la más gruesa de su serie, es decir, una cota superior. Y confirmamos que cada haz atraviesa el cubo una sola vez. "
              "Lo importante: el cubo es casi el 80 % del total, así que lo que no sabemos de los espejos pesa menos que lo que "
              "sabemos del vidrio."),
-        30: ("Con ese GDD propagamos numéricamente un pulso sech² y uno gaussiano, calculamos la autocorrelación y el ancho "
+        30: ("Con ese GDD propagamos numéricamente un pulso sech² y uno gaussiano, los dos con el ancho de la hoja de fábrica, calculamos la autocorrelación y el ancho "
              "que reportaría el autocorrelador, incluido el desajuste de velocidades de grupo en el cristal. La dispersión "
              "ensancha más los pulsos cortos: con el mismo GDD, el ensanche real es de "
              f"+{f1(ens('sech2')[0])}, +{f1(ens('sech2')[1])} y +{f1(ens('sech2')[2])} fs con sech², y de "
@@ -734,47 +712,46 @@ def build():
         31: ("La primera dificultad es la confusión del día con la corriente. En el modelo, la observación es mu k más un "
              "efecto de día más el error; como cada corriente va con un solo día, mu k y el día entran sumados. "
              f"Consecuencias: la S de cada corriente, {f1(r1['S'], 2)}, {f1(r2['S'], 2)} y {f1(r3['S'], 2)} fs, es "
-             "repetibilidad dentro de una sesión y el error estándar de la prueba es optimista; y el único dato entre "
-             f"sesiones, piloto frente a definitiva a 5 A, muestra {f1(dif_piloto)} fs, más que δ. Aun así no amenaza la "
-             f"conclusión: el día tendría que aportar {f1(dif_min, 0)} a {f1(dif_max, 0)} fs, varias veces el cambio "
-             "observado, y en la misma dirección los tres días. Con el plan balanceado el día habría entrado en S o "
-             "como bloque."),
+             "repetibilidad dentro de una sesión y el error estándar de la prueba puede ser optimista; y la diferencia frente al "
+             "patrón incluye el efecto del día, que con este plan no se puede estimar. El día podría ser un factor "
+             "significativo, por ejemplo por cambios en la alimentación eléctrica del láser o en el clima del laboratorio, "
+             "y no lo podemos separar de la corriente. La decisión se mantiene como resultado de la comparación tal como se ejecutó: "
+             "en los tres días la diferencia tiene el mismo signo y un tamaño parecido; lo que no podemos decir es qué parte corresponde al día. "
+             "Con el plan balanceado el día habría entrado en S o como bloque."),
         32: ("Dos dificultades más. Primera, un error de digitación. Al revisar el libro de 6 amperios vimos que la traza "
              f"R03 tenía un R² bajo, {f1(f_mal['r2'], 3)}, y al mirar la lectura de 130 micrómetros encontramos que se había digitado "
              "2,66 por 10 a la menos 6 vatios cuando era 2,66 por 10 a la menos 5: un orden de magnitud de menos. La "
              "corregimos en el libro el 4 de diciembre de 2026 y rehicimos el análisis; con la corrección, R03 da "
              f"{f1(t03['fit_sech']['tau_p'])} fs con R² de {f1(t03['fit_sech']['r2'], 3)}. La figura muestra la traza "
-             "antes y después; el antes es un reajuste con la lectura mal digitada. La señal de alarma fue el R², por eso "
-             "recomendamos un control de calidad por traza. Segunda, las limitaciones del registro: el barrido a 5 A cubrió "
-             "1,8 anchos a la derecha, bajo el mínimo de 2; la hora de fin de R09 se anotó mal; temperatura, humedad, "
-             "encendido y potencia media no se registraron; y el patrón a 7 A tiene una discrepancia de 16 fs entre las "
-             "tablas 4 y 5."),
+             "antes y después; el antes es un reajuste con la lectura mal digitada. La señal de alarma fue el R². "
+             "Segunda, las limitaciones del registro: la temperatura y la humedad no se registraron por no tener la "
+             "instrumentación; y el patrón a 7 A tiene una discrepancia de 16 fs entre las tablas 4 y 5."),
         33: (f"Uno: el ancho medido difiere del de fábrica en las tres corrientes, {f1(r1['media'])}, {f1(r2['media'])} y "
              f"{f1(r3['media'])} fs frente a 107, 76 y 54, con t cero de {f1(r1['t0'], 1)}, {f1(r2['t0'], 1)} y "
              f"{f1(r3['t0'], 1)}, P menor que 10 a la menos 6 e intervalos fuera de ±10 fs. Con el ajuste gaussiano las medias son "
              f"{f1(RG['I1']['media'])}, {f1(RG['I2']['media'])} y {f1(RG['I3']['media'])} fs, con t cero de "
-             f"{f1(RG['I1']['t0'], 1)}, {f1(RG['I2']['t0'], 1)} y {f1(RG['I3']['t0'], 1)} frente a la hoja, y de "
-             f"{f1(ref2['I1']['t0'], 1)}, {f1(ref2['I2']['t0'], 1)} y {f1(ref2['I3']['t0'], 1)} frente a la hoja reinterpretada. "
-             "Dos: es robusta frente a "
-             f"estimador, forma y Wilcoxon. Tres: el diseño cumplió; detectaría {f1(dd_min, 0)} a {f1(dd_max, 0)} fs. "
-             f"Cuatro: repetibilidad de {f1(S_min, 2)} a {f1(S_max, 2)} fs, reproducibilidad entre sesiones del orden de "
-             f"15 fs. Cinco: la razón {f1(r1['razon'], 2)}, {f1(r2['razon'], 2)} y {f1(r3['razon'], 2)} no es constante, "
+             f"{f1(RG['I1']['t0'], 1)}, {f1(RG['I2']['t0'], 1)} y {f1(RG['I3']['t0'], 1)}. "
+             "Dos: la decisión no depende de la normalidad, "
+             f"porque Wilcoxon también rechaza H cero. Tres: el diseño cumplió; detectaría {f1(dd_min, 0)} a {f1(dd_max, 0)} fs. "
+             f"Cuatro: repetibilidad de {f1(S_min, 2)} a {f1(S_max, 2)} fs dentro de una sesión. "
+             f"Cinco: la razón {f1(r1['razon'], 2)}, {f1(r2['razon'], 2)} y {f1(r3['razon'], 2)} no es constante, "
              "crece con el pulso más corto; apunta a dispersión o chirp y no a un error de escala del eje, y "
              f"la estimación por cálculo de la dispersión explica el {f1(pct(DR, 'sech2')[0], 0)}, {f1(pct(DR, 'sech2')[1], 0)} y "
              f"{f1(pct(DR, 'sech2')[2], 0)} % del ensanche con sech²; los datos no separan eso de un cambio real del láser. Seis: el día "
-             "confundido con la corriente no altera la decisión, pero las S subestiman la variabilidad."),
-        34: ("Siete recomendaciones, en orden de prioridad. Uno: medir el espectro a las tres corrientes y calcular el "
-             "producto Δν por τp, que separa el chirp de una pérdida de desempeño del láser. Dos: verificar el eje de retardo "
-             "como buena práctica del instrumento, desplazando el brazo una distancia conocida o insertando una lámina de espesor conocido. "
-             f"Tres: la estimación del GDD del vidrio ya se hizo por cálculo, unos {f1(gdd_tot, 0)} fs² por brazo; falta confirmar la "
-             "lente y los espejos y pedir a Thorlabs la curva de GDD del recubrimiento E03. Cuatro: ejecutar el plan balanceado y registrar encendido, "
-             "temperatura y potencia. Cinco: control de calidad por traza, como lo mostró el R² de R03, con R² de al menos 0,99, lectura repetida en "
-             "el máximo y barrido de dos anchos a cada lado. Seis: pedir a Calmar que aclare 70 frente a 54 fs a 7 A. "
-             "Siete: con el instrumento calibrado, un factorial 2 a la k sobre los factores aquí fijados."),
+             "quedó confundido con la corriente: podría ser un factor significativo y con este plan su efecto no se puede estimar."),
+        34: ("Cinco recomendaciones y pasos futuros. Uno: medir el espectro a las tres corrientes y calcular el "
+             "producto Δν por τp, que separa el chirp de una pérdida de desempeño del láser. Dos: medir en el laboratorio la "
+             "dispersión de cada elemento del camino óptico, cubo, lente y espejos, para tener tabulado cuánto dispersa cada uno, "
+             "porque vimos que los fabricantes no siempre publican ese dato; o pedirlo al soporte del fabricante y contrastarlo con "
+             "lo medido. Tres: ejecutar el plan balanceado, las tres corrientes cada día en orden sorteado, y registrar temperatura "
+             "y humedad; con réplicas en varios días, un estudio futuro podría además medir la reproducibilidad entre días. Cuatro: pedir a Calmar que aclare 70 frente a 54 fs a 7 A. Cinco: con el instrumento verificado, el paso "
+             "siguiente es un diseño robusto más que un factorial, porque varios factores son difíciles de controlar: temperatura, "
+             "humedad, alineación y deriva del láser entrarían como factores de ruido, y vidrio, potencia y espesor del cristal como "
+             "factores de control."),
         35: ("Con esto cerramos. Con un diseño de comparación simple por corriente, 27 trazas y una prueba t por nivel, "
              f"el ancho medido es {f1(r1['razon'], 2)}, {f1(r2['razon'], 2)} y {f1(r3['razon'], 2)} veces el de la hoja de "
-             "fábrica, con P menor que 10 a la menos 6, y la conclusión resiste cambios de estimador, de forma y de "
-             "prueba. Lo que aún no podemos decir es por qué: medir el "
+             "fábrica, con P menor que 10 a la menos 6, y la conclusión es la misma con la forma gaussiana y con la prueba de Wilcoxon. "
+             "Lo que aún no podemos decir es por qué: medir el "
              "espectro y confirmar lente y espejos lo resolverían. La lista completa de referencias está en el informe. "
              "Gracias, y quedamos atentos a las preguntas."),
     }
@@ -801,9 +778,9 @@ def build():
     text(s, MX + 0.4, TOP, 11.4, 1.0, "¿El láser sigue entregando, **a cada corriente**, los anchos de pulso de su hoja de "
          "pruebas de fábrica?", 22, INK, anchor=MSO_ANCHOR.MIDDLE)
     pasos = [("1", "Problema", "diapositivas 3–5"), ("2", "Física mínima", "6–9"), ("3", "Justificación del diseño", "10–13"),
-             ("4", "Ejecución", "14–16"), ("5", "Resultados", "17–25"), ("6", "Discusión", "26–28"),
-             ("7", "Estimaciones adicionales", "29–30"), ("8", "Dificultades", "31–32"),
-             ("9", "Conclusiones y recomendaciones", "33–34")]
+             ("4", "Ejecución", "14–16"), ("5", "Resultados", "17–24"), ("6", "Discusión", "25–27"),
+             ("7", "Estimaciones adicionales", "28–29"), ("8", "Dificultades", "30–31"),
+             ("9", "Conclusiones y recomendaciones", "32–33")]
     for i, (n_, t_, r_) in enumerate(pasos):
         x = MX + (i % 5) * 2.45
         y = TOP + 1.4 + (i // 5) * 1.95
@@ -859,7 +836,7 @@ def build():
         rect(s, x, TOP + 1.65, 2.3, 2.5, VIO_T)
         text(s, x + 0.2, TOP + 1.75, 1.0, 0.7, n_, 32, VIOLET, HEAD)
         text(s, x + 0.2, TOP + 2.55, 1.95, 1.5, t_, 14.5, INK)
-    text(s, MX, TOP + 4.4, 12.1, 0.6, "Alcance: no se midió el espectro ni se calibró el eje de retardo de forma independiente.",
+    text(s, MX, TOP + 4.4, 12.1, 0.6, "Alcance: 27 trazas en tres sesiones, una corriente por día; temperatura y humedad sin registrar.",
          14, MUTED)
 
     # 6 · Pulso -------------------------------------------------------------------------------------
@@ -901,13 +878,12 @@ def build():
     # 9 · De la traza al ancho ----------------------------------------------------------------------
     s = d.content("2 · Física mínima", "¿Cómo se pasa de la traza al ancho del pulso?",
                   N[9],
-                  "Sala, Kenney-Wallace y Hall (1980), tabla II; Diels y Rudolph (2006), tabla 9.1")
+                  "Sala, Kenney-Wallace y Hall (1980), tabla II")
     image(s, F("deconv"), MX, TOP - 0.05, w=6.2)
     equation(s, 7.2, TOP, 5.53, 1.6, ["Δτ_{AC} = 1,543 τ_{p}  ⇒  τ_{p} = 0,648 Δτ_{AC}", "fabricante y este trabajo: factor 0,65"],
              19, caption="pulso sech² (gaussiano: τ_{p} = 0,7071 Δτ_{AC})")
     bullets(s, 7.2, TOP + 1.9, 5.53, 3.0, [
         "**Estimador principal:** ajuste de toda la traza (A, B, centro y τ_{p} libres).",
-        "**Comprobación:** FWHM × 0,65 interpolado.",
         "La forma supuesta cambia el ancho cerca de **9 %**.",
     ], 15.5, space=9)
 
@@ -990,7 +966,7 @@ def build():
              ("3", "Leer", "22 posiciones (0 a 210 µm): potencia del segundo armónico, en W."),
              ("4", "Registrar", "Hora de inicio y de fin. Se descarta solo por causa anotada al tomarla."),
              ("5", "Repetir", "Hasta completar las 9 réplicas de la corriente."),
-             ("6", "Analizar", "Programa fijo: fondo, normalización, FWHM y ajuste sech² y gaussiano.")]
+             ("6", "Analizar", "Programa fijo: fondo, normalización y ajuste sech² y gaussiano.")]
     for i, (n_, t_, b_) in enumerate(pasos):
         x = MX + (i % 3) * 4.12
         y = TOP + (i // 3) * 2.45
@@ -1003,15 +979,13 @@ def build():
     filas = []
     for c in ("I1", "I2", "I3"):
         dd = dias[c]
-        fin = dd["ultima_fin"] + ("*" if c == "I2" else "")
-        filas.append([CUR[c], fecha_corta(dd["fecha"]), f"{dd['primera']}–{fin}", f1(dd["duracion_media"], 1), f"{dd['n_validas']} de 9"])
+        filas.append([CUR[c], fecha_corta(dd["fecha"]), dd["primera"], f"{dd['n_validas']} de 9"])
     s = d.content("4 · Ejecución", "¿Qué se planeó y qué se ejecutó?",
                   N[16],
                   "Informe final, sec. 2.6")
     image(s, F("plan"), MX, TOP - 0.05, w=7.0)
-    table(s, 7.9, TOP, 4.83, [["Nivel", "Fecha", "Horario", "min/traza", "Válidas"]] + filas,
-          [0.75, 1.15, 1.4, 0.8, 0.73], 12.5, row_h=0.55)
-    text(s, 7.9, TOP + 2.3, 4.83, 0.5, "* hora de fin de R09 mal anotada (igual a la de inicio).", 11.5, MUTED)
+    table(s, 7.9, TOP, 4.83, [["Nivel", "Fecha", "Inicio", "Válidas"]] + filas,
+          [0.9, 1.6, 1.15, 1.18], 13, row_h=0.55)
     banner(s, TOP + 3.65, "**Día confundido con corriente.** Lo que cambie entre días no se separa del efecto de la corriente.",
            RED_T, INK, 16.5, 1.1)
 
@@ -1022,22 +996,22 @@ def build():
     image(s, F("trazas"), MX, TOP - 0.05, w=12.1)
     stat(s, MX, TOP + 3.55, 3.8, "27 trazas", "9 por corriente, 22 lecturas cada una; todas válidas", INK, 28)
     stat(s, MX + 4.2, TOP + 3.55, 3.8, f"R² ≥ {f1(r2_min, 3)}", f"en las {n_r2} trazas (ajuste sech²)", GREEN, 28)
-    stat(s, MX + 8.4, TOP + 3.55, 3.7, "5 A: 1,8 anchos", "a la derecha del pico; mínimo del protocolo: 2", AMBER, 28)
+    stat(s, MX + 8.4, TOP + 3.55, 3.7, "R² por traza", "control de calidad: detectó la lectura mal digitada de R03", AMBER, 28)
 
     # 18 · Resumen por corriente --------------------------------------------------------------------
     s = d.content("5 · Resultados", "¿Cuánto vale la media y qué tan dispersas son las réplicas?",
                   N[18],
                   "Informe final, sec. 3.2")
-    table(s, MX, TOP, 7.2, [["Nivel", "n", "ȳ sech²", "S", "CV (%)", "EE", "τ₀", "ȳ gauss."]] +
-          [[CUR[c], "9", f"{f1(R[c]['media'], 2)} fs", f"{f1(R[c]['S'], 2)} fs", f1(R[c]["CV"], 2), f"{f1(R[c]['EE'], 2)} fs",
-            f"{R[c]['tau0']:.0f} fs", f"{f1(RG[c]['media'], 2)} fs"] for c in R], [0.8, 0.4, 1.2, 0.95, 0.85, 0.9, 0.8, 1.3], 13, row_h=0.6)
-    stat(s, MX, TOP + 2.8, 3.4, f"CV de {f1(cv_rep[0], 2)} a {f1(cv_rep[1], 2)} %", "en las tres corrientes: repetibilidad alta", GREEN, 24)
+    table(s, MX, TOP, 7.2, [["Nivel", "n", "ȳ sech²", "S", "EE = S/√n", "τ₀", "ȳ gauss."]] +
+          [[CUR[c], "9", f"{f1(R[c]['media'], 2)} fs", f"{f1(R[c]['S'], 2)} fs", f"{f1(R[c]['EE'], 2)} fs",
+            f"{R[c]['tau0']:.0f} fs", f"{f1(RG[c]['media'], 2)} fs"] for c in R], [0.9, 0.5, 1.35, 1.05, 1.2, 0.85, 1.35], 13, row_h=0.6)
+    stat(s, MX, TOP + 2.8, 3.4, f"EE de {f1(ee_rep[0], 2)} a {f1(ee_rep[1], 2)} fs", "error estándar de la media: repetibilidad alta", GREEN, 24)
     stat(s, MX + 3.7, TOP + 2.8, 3.4, f"S de {f1(S_min, 2)} a {f1(S_max, 2)} fs", "dispersión entre las 9 réplicas", INK, 24)
     text(s, MX, TOP + 4.3, 7.2, 0.5, "Razón ȳ/τ₀ (sech²): " + " · ".join(f"{CUR[c]} = {f1(R[c]['razon'], 2)}" for c in R), 15.5, INK, HEAD)
     image(s, F("puntos"), 8.1, TOP - 0.05, w=4.65)
 
     # 19 · Independencia ----------------------------------------------------------------------------
-    s = d.content("5 · Resultados · supuestos", "¿Son independientes las réplicas?",
+    s = d.content("5 · Resultados · supuestos", "¿Son independientes los residuos?",
                   N[19],
                   "Informe final, sec. 3.3.1")
     image(s, F("residuos"), MX, TOP - 0.05, w=7.8)
@@ -1048,11 +1022,11 @@ def build():
          "corrientes no sorteado.", GRAY_T, VIOLET, 13, 15)
 
     # 20 · Normalidad -------------------------------------------------------------------------------
-    s = d.content("5 · Resultados · supuestos", "¿Son normales los anchos de pulso de cada corriente?",
+    s = d.content("5 · Resultados · supuestos", "¿Son normales los residuos de cada corriente?",
                   N[20],
                   "Informe final, sec. 3.3.2")
     image(s, F("normal"), MX, TOP - 0.1, w=12.1)
-    concl = {"I1": "dudosa: agrupamiento; respaldo con Wilcoxon", "I2": "se cumple",
+    concl = {"I1": "dudosa (P < 0,05); respaldo con Wilcoxon", "I2": "se cumple",
              "I3": "se cumple"}
     table(s, MX, TOP + 3.35, 12.13, [["Corriente", "Shapiro-Wilk W", "Valor P", "Anderson-Darling A²", "Valor P aprox.", "SW P (gauss.)", "Conclusión"]] +
           [[CUR[c], f1(R[c]["shapiro_W"], 3), pv(R[c]["shapiro_P"]), f1(R[c]["AD_A2"], 3), pv(R[c]["AD_P"]),
@@ -1076,69 +1050,46 @@ def build():
         return "Rechaza H_{0}: desviación" if rr["P"] < 0.05 and (hi < -10 or lo > 10) else "Revisar"
     filas_g = []
     for c in R:
-        filas_g.append([CUR[c], f"hoja: τ₀ = {RG[c]['tau0']:.0f}", f1(RG[c]["media"], 2), f1(RG[c]["S"], 2), f1(RG[c]["t0"], 1), sci(RG[c]["P"]),
+        filas_g.append([CUR[c], f"μ = {RG[c]['tau0']:.0f}", f1(RG[c]["media"], 2), f1(RG[c]["S"], 2), f1(RG[c]["t0"], 1), sci(RG[c]["P"]),
                         f"+{f1(RG[c]['IC'][0] - RG[c]['tau0'])} a +{f1(RG[c]['IC'][1] - RG[c]['tau0'])}",
                         "Rechaza H_{0}: desviación" if RG[c]["rechaza"] and RG[c]["IC"][0] - RG[c]["tau0"] > 10 else "Revisar"])
-        rr = ref2[c]
-        filas_g.append(["", f"reinterpretada: τ₀,G = {f1(tauG[c])}", f1(rr["media"], 2), f1(rr["S"], 2), f1(rr["t0"], 1), sci(rr["P"]),
-                        f"+{f1(rr['IC'][0])} a +{f1(rr['IC'][1])}", decide_g(rr)])
-    t0_all = [x["t0"] for x in list(RG.values()) + list(ref2.values())]
-    raz_all = [RG[c]["razon"] for c in RG] + [ref2[c]["razon"] for c in ref2]
-    assert all(r["rechaza"] for r in RG.values()) and all(x["P"] < 0.05 for x in ref2.values())
+    t0_all = [x["t0"] for x in RG.values()]
+    raz_all = [RG[c]["razon"] for c in RG]
+    assert all(r["rechaza"] for r in RG.values()) and all(R[c]["dif"] < RG[c]["dif"] for c in R)
     s = d.content("5 · Resultados · prueba t", "¿Y si el pulso fuera gaussiano? ¿Cambia la prueba?",
                   N[22],
-                  "Informe final, sec. 3.5; factores 0,65 (sech²) y 0,7071 (gaussiano)")
-    table(s, MX, TOP, 12.13, [["Nivel", "Referencia", "ȳ (fs)", "S (fs)", "t_{0}", "Valor P", "IC 95 % de μ − τ_{ref} (fs)", "Decisión"]] + filas_g,
-          [0.8, 3.0, 0.95, 0.85, 0.85, 1.35, 2.0, 2.33], 12, row_h=0.5)
-    banner(s, TOP + 3.65, f"**La decisión es la misma con las dos formas y las dos referencias:** t₀ de {f1(min(t0_all), 1)} a {f1(max(t0_all), 1)} "
-           f"(8 gl), razón ȳ/referencia de {f1(min(raz_all), 2)} a {f1(max(raz_all), 2)}, IC fuera de ±10 fs.", GREEN_T, INK, 17, 0.95)
-    text(s, MX, TOP + 4.75, 12.13, 0.4, "El sech² (factor 0,65, el del fabricante) sigue siendo la forma de referencia para decidir.", 13, MUTED)
+                  "Informe final, sec. 3.4.2 y 3.4.3; factores 0,65 (sech²) y 0,7071 (gaussiano)")
+    table(s, MX, TOP, 12.13, [["Nivel", "H_{0}", "ȳ (fs)", "S (fs)", "t_{0}", "Valor P", "IC 95 % de μ − τ_{0} (fs)", "Decisión"]] + filas_g,
+          [0.9, 1.5, 1.2, 1.0, 1.1, 1.6, 2.4, 2.43], 13, row_h=0.6)
+    banner(s, TOP + 2.9, f"**La decisión es la misma con las dos formas:** t₀ de {f1(min(t0_all), 1)} a {f1(max(t0_all), 1)} "
+           f"(8 gl), razón ȳ/τ₀ de {f1(min(raz_all), 2)} a {f1(max(raz_all), 2)}, IC fuera de ±10 fs.", GREEN_T, INK, 17, 0.95)
+    text(s, MX, TOP + 4.1, 12.13, 0.8, "El patrón es el mismo para las dos formas: 107, 76 y 54 fs. La sech² (factor 0,65, la del fabricante) es la forma de "
+         "referencia y la que queda más cerca de la hoja de fábrica.", 13.5, MUTED)
 
-    # 23 · Sensibilidad -----------------------------------------------------------------------------
-    def celda(rr, c):
-        return f"{f1(rr[c]['media'], 1)} fs · P = {sci(rr[c]['P'])}"
-    filas = [["Ajuste sech² (principal)"] + [celda(R, c) for c in R],
-             ["FWHM × 0,65 (Excel)"] + [celda(RF, c) for c in R],
-             ["Wilcoxon (sech²)"] + [f"W = {wil[c].statistic:.0f} · P = {f1(wil[c].pvalue, 4)}" for c in R]]
-    s = d.content("5 · Resultados · sensibilidad", "¿Cambia la decisión si cambia el método de cálculo?",
+    # 23 · Wilcoxon -------------------------------------------------------------------------------
+    assert all(w[c].statistic == 0 for w in (wil, wilG) for c in R)
+    filas = [["Ajuste sech²"] + [f"W = {wil[c].statistic:.0f} · P = {f1(wil[c].pvalue, 4)}" for c in R],
+             ["Ajuste gaussiano"] + [f"W = {wilG[c].statistic:.0f} · P = {f1(wilG[c].pvalue, 4)}" for c in R]]
+    s = d.content("5 · Resultados · supuestos", "¿Qué pasa si los residuos no son normales a 5 A?",
                   N[23],
-                  "Informe final, sec. 3.5")
-    table(s, MX, TOP, 12.13, [["Análisis", "5 A", "6 A", "7 A"]] + filas, [2.9, 3.07, 3.08, 3.08], 13, row_h=0.62)
-    chip(s, MX, TOP + 3.0, 5.95, 1.3, "Wilcoxon, respaldo a 5 A", "No exige normalidad: respalda la normalidad dudosa "
-         "a 5 A (P = 0,025).", GRAY_T, VIOLET, 14, 15)
-    chip(s, MX + 6.18, TOP + 3.0, 5.95, 1.3, "Misma decisión en todos", "Rechaza H₀ y el IC queda fuera de ±10 fs con cada método y con la forma gaussiana (diapositiva anterior).",
-         GREEN_T, GREEN, 14, 15)
+                  "Informe final, sec. 3.3.2")
+    table(s, MX, TOP, 12.13, [["Prueba de Wilcoxon frente a τ₀", "5 A", "6 A", "7 A"]] + filas, [3.4, 2.91, 2.91, 2.91], 14, row_h=0.65)
+    chip(s, MX, TOP + 2.4, 5.95, 2.2, "Por qué Wilcoxon", "Es la prueba de rangos con signo: no supone normalidad. Respalda la prueba t "
+         f"donde la normalidad quedó en duda (5 A, Shapiro-Wilk P = {f1(R['I1']['shapiro_P'], 3)}).", GRAY_T, VIOLET, 14.5, 16)
+    chip(s, MX + 6.18, TOP + 2.4, 5.95, 2.2, "Misma decisión", "Las nueve diferencias son positivas en las tres corrientes: W = 0 y "
+         f"P = 2/512 = {f1(wil['I1'].pvalue, 4)}, el menor posible con n = 9. Se rechaza H₀ en los tres niveles.", GREEN_T, GREEN, 14.5, 16)
 
     # 24 · Potencia ---------------------------------------------------------------------------------
     s = d.content("5 · Resultados · potencia", "¿Qué potencia tuvo la prueba y qué diferencia habría detectado?",
                   N[24],
-                  "Informe final, sec. 3.6; Montgomery (2004), sec. 2-4.2")
+                  "Informe final, sec. 3.5; Montgomery (2004), sec. 2-4.2")
     image(s, F("potencia"), MX, TOP - 0.05, w=6.8)
     table(s, 7.7, TOP, 5.03, [["Corriente", "S (fs)", "Potencia (δ = 10 fs)", "δ detectable (fs)"]] +
           [[CUR[c], f1(R[c]["S"], 2), f1(pot[c], 3), f1(R[c]["delta_det"], 1)] for c in R],
           [1.1, 1.0, 1.65, 1.28], 13.5, row_h=0.65)
-    chip(s, 7.7, TOP + 2.85, 5.03, 1.65, "Precisión lograda", f"S de {f1(S_min, 2)} a {f1(S_max, 2)} fs: la prueba habría "
-         f"detectado {f1(dd_min, 1)} a {f1(dd_max, 1)} fs; la diferencia observada es de {f1(dif_min, 0)} a {f1(dif_max, 0)} fs.",
-         GREEN_T, GREEN, 13.5, 15)
-
-    # 25 · ANOVA y piloto ---------------------------------------------------------------------------
-    s = d.content("5 · Resultados · diagnóstico", "¿Qué muestran las comparaciones entre corrientes y con el piloto?",
-                  N[25],
-                  "Informe final, sec. 3.7 y 3.8")
-    text(s, MX, TOP - 0.1, 6.2, 0.4, "ANOVA DE UN FACTOR (DIAGNÓSTICO DESCRIPTIVO)", 11.5, MUTED, HEAD)
-    table(s, MX, TOP + 0.3, 6.2, [["SV", "SS", "DF", "MS", "F₀", "P-Value"],
-                                  ["Corriente", f1(an["SSB"], 1), "2", f1(an["SSB"] / 2, 1), f1(an["F"], 2), "< 0,0001"],
-                                  ["Error", f1(an["SSW"], 1), "24", f1(an["SSW"] / 24, 2), "", ""],
-                                  ["Total", f1(an["SSB"] + an["SSW"], 1), "26", "", "", ""]],
-          [1.3, 1.1, 0.6, 1.1, 0.95, 1.15], 13, row_h=0.5)
-    text(s, MX, TOP + 2.5, 6.2, 1.2, [f"Levene (mediana): P = {f1(lev[1], 3)}", f"Bartlett: P = {f1(bart[1], 3)}",
-                                      "No rechazan la igualdad de varianzas."], 14, INK, space=4)
-    chip(s, MX, TOP + 3.7, 6.2, 1.3, "Piloto frente a definitiva, 5 A", f"Welch: t = {f1(welch.statistic, 2)}, {f1(dfw, 1)} gl, "
-         f"P = {f1(welch.pvalue, 4)}; diferencia {f1(dif_piloto)} fs.", RED_T, RED, 13.5, 15)
-    image(s, F("piloto"), 7.2, TOP - 0.05, w=5.5)
-    text(s, 7.2, TOP + 3.3, 5.5, 1.5, [f"Piloto: {f1(pilc['I1']['media'])} fs a 5 A (n = 5), {f1(pilc['I2']['media'])} fs a 6 A (n = 1), "
-                                       f"{f1(pilc['I3']['media'])} fs a 7 A (n = 2).",
-                                       "Entre días cambia más que entre réplicas del mismo día."], 13.5, INK, space=6)
+    chip(s, 7.7, TOP + 2.75, 5.03, 2.25, "Potencia ≈ 100 % para δ = 10 fs", f"Con la S del piloto ({f1(S_pil, 2)} fs): {f1(pot_pil, 4)}. "
+         f"Sería 0,90 solo si δ/S = {f1(d90, 2)}: con σ de {f1(10 / d90, 1)} fs, o con una diferencia de {f1(dd_min, 1)} a {f1(dd_max, 1)} fs "
+         f"(mínima detectable). La observada: {f1(dif_min, 0)} a {f1(dif_max, 0)} fs.", GREEN_T, GREEN, 13, 14.5)
 
     # 26 · Qué responde ----------------------------------------------------------------------------
     s = d.content("6 · Discusión", "¿Qué responde la prueba y qué no?",
@@ -1148,7 +1099,7 @@ def build():
     bullets(s, MX + 0.25, TOP + 0.75, 5.45, 2.9, [
         f"Los tres niveles difieren de fábrica: |t₀| de {f1(min(R[c]['t0'] for c in R), 0)} a {f1(max(R[c]['t0'] for c in R), 0)} frente a {f1(tcrit, 3)}.",
         f"IC de la diferencia desde +{f1(min(R[c]['IC'][0] - R[c]['tau0'] for c in R))} fs: fuera de ±10 fs.",
-        "Misma decisión con Wilcoxon, otro estimador y otra forma de pulso.",
+        "Misma decisión con Wilcoxon y con la forma gaussiana.",
     ], 16, marker=GREEN, space=10)
     chip(s, MX + 6.18, TOP, 5.95, 3.2, "No responde", "", RED_T, RED, 15, 19)
     bullets(s, MX + 6.43, TOP + 0.75, 5.45, 2.9, [
@@ -1156,7 +1107,7 @@ def build():
         "H₀ compara **láser + montaje + procedimiento** con la hoja de fábrica.",
         "Rechazarla **no prueba** que el láser haya cambiado.",
     ], 16, marker=RED, space=10)
-    banner(s, TOP + 3.55, "Separar láser y montaje exige información que el experimento no recogió: sobre todo el espectro del láser.",
+    banner(s, TOP + 3.55, "Lo que permite separar láser y montaje es, sobre todo, el espectro del láser.",
            VIO_T, INK, 16, 0.85)
 
     # 27 · Razón ≈ 2 --------------------------------------------------------------------------------
@@ -1179,10 +1130,10 @@ def build():
     s = d.content("6 · Discusión", "¿Qué sí establece el experimento sobre la técnica?",
                   N[28],
                   "Informe final, sec. 4.4")
-    est = [(f"{f1(S_min, 2)} a {f1(S_max, 2)} fs", f"repetibilidad dentro de una sesión (CV de {f1(cv_rep[0], 1)} a {f1(cv_rep[1], 1)} %)", GREEN),
-           (f"≈ {f1(dif_piloto, 0)} fs", "cambio entre sesiones a 5 A (piloto frente a definitiva): domina la incertidumbre", RED),
+    est = [(f"{f1(S_min, 2)} a {f1(S_max, 2)} fs", f"repetibilidad dentro de una sesión (EE de {f1(ee_rep[0], 2)} a {f1(ee_rep[1], 2)} fs)", GREEN),
+           (f"R² ≥ {f1(r2_min, 3)}", "ajuste sech² en las 27 trazas: el R² por traza detectó el error de digitación de R03", RED),
            (f"+{f1(min(gauss_pct), 0)} a +{f1(max(gauss_pct), 0)} %", "ancho con la forma gaussiana frente a sech²: la forma pesa más que el ruido", VIOLET),
-           (f"+{f1(min(fwhm_pct), 0)} a +{f1(max(fwhm_pct), 0)} %", "ancho con el FWHM interpolado frente al ajuste sech²: sesgo sistemático", AMBER)]
+           (f"{f1(dd_min, 1)} a {f1(dd_max, 1)} fs", "diferencia mínima detectable con potencia 0,90: muy por debajo de δ = 10 fs", AMBER)]
     for i, (big, lab, col) in enumerate(est):
         x = MX + (i % 2) * 6.18
         y = TOP + (i // 2) * 2.3
@@ -1199,7 +1150,6 @@ def build():
                ["Cubo BS014, 25,4 mm de N-BK7", "catálogo + cálculo", f1(gdd_cubo, 0)],
                ["Lente LA1131-B, 5,3 mm (supuesta)", "supuesto + cálculo", f1(gdd_lente, 0)],
                ["Cristal BBO, hasta la mitad", "cálculo", f1(parte("BBO"), 0)],
-               ["Aire, 1 m", "cálculo (longitud supuesta)", f1(parte("aire"), 0)],
                ["Espejos PF10-03-P01 y BB1-E03", "supuesto: 0 (sin dato)", f1(parte("2 espejos de plata") + parte("2 espejos BB1"), 0)],
                ["Total por brazo", "", f1(tot, 0)]]
     table(s, MX, TOP, 7.4, filas_d, [3.5, 2.7, 1.2], 13, row_h=0.5)
@@ -1210,7 +1160,7 @@ def build():
         "Espejos **PF10-03-P01** y **BB1-E03**: sin GDD publicado.",
         "La lente es **supuesta** (LA1131-B, la más gruesa de su serie).",
         "Cada haz atraviesa el cubo **una sola vez**.",
-        "Aire: 1 m, sin confirmar; el láser sale sin chirp.",
+        f"El aire **no se cuenta** (≈ {f1(gdd_aire_m, 0)} fs² por metro); el láser sale sin chirp.",
     ], 15, space=12, marker=AMBER)
 
     # 30 · Cuánto explica -----------------------------------------------------------------------------
@@ -1229,14 +1179,14 @@ def build():
     equation(s, MX, TOP, 6.3, 1.2, ["y_{kj} = μ_{k} + β_{día(k)} + ε_{kj}"], 22, RED_T,
              caption="cada k va con un solo día: μ_{k} y β_{día(k)} entran sumados")
     bullets(s, MX, TOP + 1.5, 6.3, 3.5, [
-        "**S por corriente** = repetibilidad dentro de la sesión, no entre sesiones: el EE de la prueba es optimista.",
-        f"Entre piloto y definitiva a 5 A: **{f1(dif_piloto)} fs**, mayor que δ = 10 fs.",
-        "El día **no se puede tratar como bloque**.",
+        "**S por corriente** = repetibilidad dentro de la sesión: el EE de la prueba puede ser optimista.",
+        "La diferencia frente al patrón **incluye el efecto del día**, que no se puede estimar.",
+        "La decisión se mantiene: mismo signo y tamaño parecido **en los tres días**; no se sabe qué parte es del día.",
     ], 15, space=10)
-    chip(s, 7.2, TOP, 5.53, 2.4, "No cambia la decisión", f"El día tendría que aportar {f1(dif_min, 0)} a {f1(dif_max, 0)} fs, "
-         f"frente a los {f1(dif_piloto)} fs observados entre sesiones, y en la misma dirección los tres días.", GREEN_T, GREEN, 14.5, 16)
-    chip(s, 7.2, TOP + 2.6, 5.53, 2.3, "Sí limita la precisión", "Las S de cada corriente son cotas inferiores de la "
-         "variabilidad del método. El plan balanceado lo evita.", AMBER_T, AMBER, 14.5, 16)
+    chip(s, 7.2, TOP, 5.53, 2.4, "El día podría ser un factor significativo", "Por la alimentación eléctrica del láser o el clima del "
+         "laboratorio (temperatura, humedad). Con este plan su efecto no se puede estimar ni separar del de la corriente.", AMBER_T, AMBER, 14.5, 16)
+    chip(s, 7.2, TOP + 2.6, 5.53, 2.3, "Qué lo evita", "El plan balanceado del protocolo: las tres corrientes cada día, en orden sorteado. "
+         "El día entra al error o se analiza como bloque.", GREEN_T, GREEN, 14.5, 16)
 
     # 32 · Dificultad 2: R03 y otras ----------------------------------------------------------------
     s = d.content("8 · Dificultades de la experimentación", "¿Qué otras dificultades tuvo la experimentación?",
@@ -1249,9 +1199,8 @@ def build():
          f"R² de R03: {f1(f_mal['r2'], 3)} antes, {f1(t03['fit_sech']['r2'], 3)} después.", RED_T, RED, 12.5, 14.5)
     text(s, 8.2, TOP - 0.1, 4.5, 0.4, "OTRAS LIMITACIONES DECLARADAS", 11.5, MUTED, HEAD)
     bullets(s, 8.2, TOP + 0.3, 4.53, 4.7, [
-        "Barrido a 5 A: **1,8 anchos** a la derecha del pico (mínimo del protocolo: 2).",
-        "Hora de fin de R09 (6 A) anotada igual a la de inicio.",
-        "Temperatura, humedad, hora de encendido y potencia media **sin registrar**.",
+        "Una corriente por día: el día quedó **confundido** con la corriente.",
+        "Temperatura y humedad **sin registrar** (no había instrumentación).",
         "Patrón a 7 A: **70 fs** en la tabla 4 y **54 fs** en la tabla 5 de la misma hoja (16 fs).",
     ], 13.5, space=10, marker=AMBER)
 
@@ -1262,12 +1211,12 @@ def build():
     cc = [("1", "Difiere en los tres niveles", f"{f1(r1['media'])} / {f1(r2['media'])} / {f1(r3['media'])} fs frente a 107 / 76 / 54 fs; "
            f"t₀ = {f1(r1['t0'], 1)} / {f1(r2['t0'], 1)} / {f1(r3['t0'], 1)} (8 gl). Gaussiana: {f1(RG['I1']['media'])} / {f1(RG['I2']['media'])} / "
            f"{f1(RG['I3']['media'])} fs, t₀ = {f1(RG['I1']['t0'], 1)} / {f1(RG['I2']['t0'], 1)} / {f1(RG['I3']['t0'], 1)}. P < 10^{{−6}}; IC fuera de ±10 fs."),
-          ("2", "Robusta", "Igual con FWHM × 0,65, forma gaussiana (con sus dos referencias) y Wilcoxon."),
+          ("2", "No depende de la normalidad", f"Wilcoxon rechaza H₀ en las tres corrientes y con las dos formas (P = {f1(wil['I1'].pvalue, 4)})."),
           ("3", "El diseño cumplió", f"n = 9 detectaría {f1(dd_min, 1)} a {f1(dd_max, 1)} fs; la diferencia observada es de {f1(dif_min, 0)} a {f1(dif_max, 0)} fs."),
-          ("4", "Repetibilidad y reproducibilidad", f"{f1(S_min, 2)} a {f1(S_max, 2)} fs dentro de una sesión; ≈ 15 fs entre sesiones (piloto)."),
+          ("4", "Repetibilidad", f"{f1(S_min, 2)} a {f1(S_max, 2)} fs dentro de una sesión (EE de {f1(ee_rep[0], 2)} a {f1(ee_rep[1], 2)} fs)."),
           ("5", "Razón medida / fábrica", f"{f1(r1['razon'], 2)} / {f1(r2['razon'], 2)} / {f1(r3['razon'], 2)}: crece con el pulso más corto, no es un error "
            f"de escala; la dispersión estimada explica el {f1(pct(DR, 'sech2')[0], 0)} / {f1(pct(DR, 'sech2')[1], 0)} / {f1(pct(DR, 'sech2')[2], 0)} % del ensanche."),
-          ("6", "Día confundido con corriente", "No altera la decisión; las S subestiman la variabilidad del método.")]
+          ("6", "Día confundido con corriente", "Podría ser un factor significativo; con este plan su efecto no se puede estimar.")]
     for i, (n_, t_, b_) in enumerate(cc):
         x = MX + (i % 3) * 4.12
         y = TOP + (i // 3) * 2.5
@@ -1277,22 +1226,20 @@ def build():
         text(s, x + 0.2, y + 0.9, 3.5, 1.4, b_, 14, INK)
 
     # 34 · Recomendaciones --------------------------------------------------------------------------
-    s = d.content("9 · Recomendaciones", "¿Qué recomendamos hacer a continuación?",
+    s = d.content("9 · Recomendaciones y futuros pasos", "¿Qué recomendamos hacer a continuación?",
                   N[34],
-                  "Informe final, recomendaciones; Diels y Rudolph (2006), fig. 9.6")
+                  "Informe final, recomendaciones y futuros pasos")
     rr = [("Medir el espectro a 5, 6 y 7 A", "Calcular Δν·τ_{p}: separa chirp de pérdida de desempeño."),
-          ("Verificar el eje de retardo", "Buena práctica: desplazar el brazo una distancia conocida o insertar una lámina."),
-          ("Confirmar lente y espejos", f"GDD ya estimado (≈ {f1(gdd_tot, 0)} fs²); pedir a Thorlabs la curva de GDD del recubrimiento E03."),
-          ("Ejecutar el plan balanceado", "Las tres corrientes cada día, orden sorteado; registrar encendido, temperatura y potencia."),
-          ("Control de calidad por traza", "R² ≥ 0,99 (como alertó R03), lectura repetida en el máximo, ±2 anchos de barrido."),
+          ("Medir la dispersión de cada elemento", "Cubo, lente y espejos: tabular cuánto dispersa cada uno, o pedir el dato al fabricante y contrastarlo."),
+          ("Ejecutar el plan balanceado", "Tres corrientes cada día, orden sorteado; registrar temperatura y humedad. Permitiría medir la reproducibilidad."),
           ("Consultar a Calmar", "Aclarar 70 fs (tabla 4) frente a 54 fs (tabla 5) a 7 A."),
-          ("Factorial 2^{k}", "Con el instrumento calibrado: vidrio, potencia y espesor del cristal.")]
+          ("Diseño robusto", "Paso siguiente: factores difíciles de controlar (temperatura, humedad, alineación) como ruido; vidrio, potencia y cristal como control.")]
     for i, (t_, b_) in enumerate(rr):
         col = i % 2
         row = i // 2
         x = MX + col * 6.18
         y = TOP + row * 1.27
-        w = 5.95 if i != 6 else 12.13
+        w = 5.95 if i != 4 else 12.13
         rect(s, x, y, w, 1.17, RED_T if i == 0 else VIO_T)
         text(s, x + 0.2, y + 0.07, 0.6, 0.5, str(i + 1), 20, RED if i == 0 else VIOLET, HEAD)
         text(s, x + 0.7, y + 0.1, w - 0.9, 0.4, t_, 14.5, INK, HEAD)

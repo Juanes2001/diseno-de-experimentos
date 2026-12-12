@@ -224,7 +224,7 @@ def main(docx, pdf_rev, pdf_orig, md5_esperado):
     chequea(sx.count("<w:tbl>") == n_tab + 1, f"{sx.count('<w:tbl>')} tablas de Word = {n_tab} con rótulo + 1 del glosario")
     n_omath = sx.count("<m:oMath>")
     n_eq_html = sum(1 for k, t in esperados if k == "p" and t.strip() == "<M>")
-    chequea(n_omath == sx.count("<m:oMathPara>") == n_eq_html == 16, f"{n_omath} ecuaciones OMML nativas (render original: {n_eq_html})")
+    chequea(n_omath == sx.count("<m:oMathPara>") == n_eq_html, f"{n_omath} ecuaciones OMML nativas (render original: {n_eq_html})")
     toc = [p[1] for p in P if p[0] in ("TOC1", "TOC2", "TOC3")]
     chequea(len(toc) == n_sec, f"el contenido (campo TOC) lista {len(toc)} títulos")
     lista = [p[1] for p in P if p[0] == "TableofFigures"]

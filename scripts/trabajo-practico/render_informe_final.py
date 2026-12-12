@@ -20,7 +20,7 @@ from analiza_piloto import CONV, potencia  # noqa: E402
 
 CUR = {"I1": "5 A", "I2": "6 A", "I3": "7 A"}
 NOM = {"I1": "I₁\u00a0·\u00a05\u00a0A", "I2": "I₂\u00a0·\u00a06\u00a0A", "I3": "I₃\u00a0·\u00a07\u00a0A"}
-FECHA = "6 de noviembre de 2026"
+FECHA = "12 de diciembre de 2026"
 
 
 def f1(v, nd=1):
@@ -183,44 +183,38 @@ def build(json_med, json_pil, figdir, salida, paginas_json=None, json_disp=JSON_
         n = v.size; m = v.mean(); s = v.std(ddof=1); se = s / np.sqrt(n)
         t0 = (m - R[c]["tau0"]) / se
         fac1[c] = {"media": m, "S": s, "t0": t0, "P": 2 * stats.t.sf(abs(t0), n - 1), "IC": [m - tcrit * se, m + tcrit * se]}
-    # gaussiano con la referencia (b): la misma traza de fábrica leída como gaussiana, τ0,G = τ0 · F_GAUSS / F_SECH
-    F_G, F_S = A["constantes"]["F_GAUSS"], A["constantes"]["F_SECH"]
-    RGb = {}
-    for c in R:
-        v = np.array(RG[c]["valores"]); n = v.size; m = v.mean(); s_ = v.std(ddof=1); se = s_ / np.sqrt(n)
-        tg = R[c]["tau0"] * F_G / F_S
-        t0 = (m - tg) / se
-        tc = RG[c]["t_crit"]
-        RGb[c] = {"tau0": tg, "media": m, "S": s_, "EE": se, "dif": m - tg, "razon": m / tg, "t0": t0, "gl": n - 1, "t_crit": tc,
-                  "P": 2 * stats.t.sf(abs(t0), n - 1), "IC": [m - tc * se, m + tc * se]}
-    # Wilcoxon del gaussiano frente a (a) y (b)
-    wilGa = {c: stats.wilcoxon(np.array(RG[c]["valores"]) - RG[c]["tau0"]) for c in R}
-    wilGb = {c: stats.wilcoxon(np.array(RG[c]["valores"]) - RGb[c]["tau0"]) for c in R}
-    # piloto frente a definitiva (Welch) en 5 A
-    pv1 = np.array(pilc["I1"]["valores"]); dv1 = np.array(R["I1"]["valores"])
-    welch = stats.ttest_ind(dv1, pv1, equal_var=False)
-    dfw = (dv1.var(ddof=1) / 9 + pv1.var(ddof=1) / 5) ** 2 / ((dv1.var(ddof=1) / 9) ** 2 / 8 + (pv1.var(ddof=1) / 5) ** 2 / 4)
+    # Wilcoxon del gaussiano frente a la hoja de fábrica
+    wilG = {c: stats.wilcoxon(np.array(RG[c]["valores"]) - RG[c]["tau0"]) for c in R}
     # tiempos
     dur_all = sum((d["duraciones_min"] for d in dias.values()), [])
     entre_all = sum((d["entre_inicios_min"] for d in dias.values()), [])
     # potencia alcanzada con S real
     pot = {c: potencia(9, 10 / R[c]["S"]) for c in R}
     # cifras que el texto cita en forma de rango: salen de los datos, no se teclean
-    cv_lo, cv_hi = min(R[c]["CV"] for c in R), max(R[c]["CV"] for c in R)
+    ee_lo, ee_hi = min(R[c]["EE"] for c in R), max(R[c]["EE"] for c in R)
+    S_lo, S_hi = min(R[c]["S"] for c in R), max(R[c]["S"] for c in R)
+    S_pil = pilc["I1"]["S"]
+    pot_pil, pot_cons = potencia(9, 10 / S_pil), potencia(9, pil["d"])
+    from scipy import optimize as _opt
+    d90 = _opt.brentq(lambda d: potencia(9, d) - 0.90, 0.3, 4)
+    tod_bk7 = E["materiales_780nm"]["N-BK7"]["TOD_fs3_mm"]
+    tod_tot = tod_bk7 * (25.4 + 5.3) + E["materiales_780nm"]["BBO ordinario"]["TOD_fs3_mm"] * 0.5
+    C_LUZ = 299792458.0
+    dl_54 = 0.315 / 54e-15 * (780e-9) ** 2 / C_LUZ * 1e9          # nm que exige un sech² de 54 fs
+    tau_85 = 0.315 / (C_LUZ * 8.5e-9 / (780e-9) ** 2) * 1e15      # fs: sech² más corto con 8,5 nm
     dif_lo, dif_hi = min(R[c]["dif"] for c in R), max(R[c]["dif"] for c in R)
     ic_lo = min(R[c]["IC"][0] - R[c]["tau0"] for c in R)
     dd_lo, dd_hi = min(R[c]["delta_det"] for c in R), max(R[c]["delta_det"] for c in R)
-    d_pil = R["I1"]["media"] - pilc["I1"]["media"]
     sesgo_f = [100 * (RF[c]["media"] / R[c]["media"] - 1) for c in R]
     sesgo_g = [100 * (RG[c]["media"] / R[c]["media"] - 1) for c in R]
     t0_min = min(RF[c]["t0"] for c in R)
-    t0_todos = [R[c]["t0"] for c in R] + [RG[c]["t0"] for c in R] + [RGb[c]["t0"] for c in R]
-    razon_todas = [R[c]["razon"] for c in R] + [RG[c]["razon"] for c in R] + [RGb[c]["razon"] for c in R]
+    t0_todos = [R[c]["t0"] for c in R] + [RG[c]["t0"] for c in R]
+    razon_todas = [R[c]["razon"] for c in R] + [RG[c]["razon"] for c in R]
     # Wilcoxon: las nueve diferencias deben tener el mismo signo para afirmarlo en el texto
     for c in R:
-        assert all(x > 0 for x in np.array(RG[c]["valores"]) - RG[c]["tau0"]) and all(x > 0 for x in np.array(RG[c]["valores"]) - RGb[c]["tau0"])
+        assert all(x > 0 for x in np.array(RG[c]["valores"]) - RG[c]["tau0"])
         assert all(x > 0 for x in np.array(R[c]["valores"]) - R[c]["tau0"])
-    p_wil_max = max(max(w[c].pvalue for c in R) for w in (wil, wilGa, wilGb))
+    p_wil_max = max(max(w[c].pvalue for c in R) for w in (wil, wilG))
     dd_g_lo, dd_g_hi = min(RG[c]["delta_det"] for c in R), max(RG[c]["delta_det"] for c in R)
     # estimación de la dispersión (JSON de la estimación; nada tecleado)
     CASO = "lente LA1131-B (5,3 mm), espejos sin dispersión"
@@ -245,7 +239,9 @@ def build(json_med, json_pil, figdir, salida, paginas_json=None, json_disp=JSON_
     r2_r03 = dias["I2"]["trazas"][2]["fit_sech"]["r2"]
     PAL = {5: "cinco", 6: "seis", 7: "siete", 8: "ocho", 9: "nueve", 10: "diez"}
     veces_banda = PAL[int(round(ic_lo / 10))]
-    dpi = {c: abs(R[c]["media"] - pilc[c]["media"]) for c in R}
+    veces_S = min(R[c]["dif"] / R[c]["S"] for c in R)
+    r2m = {f: {c: float(np.mean([t[f]["r2"] for t in dias[c]["trazas"]])) for c in R} for f in ("fit_sech", "fit_gauss")}
+    gvd_bk7, gdd_aire_m = E["materiales_780nm"]["N-BK7"]["GVD_fs2_mm"], E["GDD_aire_1m_fs2"]
     rS = [RF[c]["S"] for c in R]
 
     D = Doc(paginas)
@@ -271,14 +267,14 @@ tabla 5: 107 fs a 5 A, 76 fs a 6 A y 54 fs a 7 A). El ancho se midió con un aut
 armónico, con la misma forma de pulso y el mismo factor de deconvolución que usó el fabricante (sech², 0,65), y se analizó como un diseño
 de comparación simple de una media frente a un valor especificado (caso 2 de Montgomery: σ desconocida), una prueba por corriente.
 El número de réplicas (n = 9 por corriente) se fijó con la curva de operación característica de la prueba t a partir de un piloto previo
-(σ conservadora 7,13 fs, δ = 10 fs, α = 0,05, potencia 0,90). Se midieron 27 trazas en tres sesiones (27, 28 y 29 de octubre de 2026).
+(σ conservadora 7,13 fs, δ = 10 fs, α = 0,05; la potencia de 0,90 se alcanza con n = 8 y el plan tomó 9). Se midieron 27 trazas en tres sesiones (27, 28 y 29 de octubre de 2026).
 Los anchos medidos fueron {f1(r1['media'])} ± {f1(r1['S'])} fs a 5 A, {f1(r2['media'])} ± {f1(r2['S'])} fs a 6 A y
 {f1(r3['media'])} ± {f1(r3['S'])} fs a 7 A (media ± S). En las tres corrientes se rechaza H<sub>0</sub>: μ = τ<sub>0</sub> con valores P
 menores que 10<sup>−6</sup>, y los intervalos de confianza del 95 % de la diferencia (+{f1(r1['IC'][0] - 107)} a +{f1(r1['IC'][1] - 107)},
 +{f1(r2['IC'][0] - 76)} a +{f1(r2['IC'][1] - 76)} y +{f1(r3['IC'][0] - 54)} a +{f1(r3['IC'][1] - 54)} fs) quedan muy por fuera de la banda de
 ±10 fs: el ancho medido es {f1(r1['razon'], 2)}, {f1(r2['razon'], 2)} y {f1(r3['razon'], 2)} veces el valor de fábrica. El ajuste gaussiano de las mismas trazas da {f1(RG['I1']['media'])}, {f1(RG['I2']['media'])} y {f1(RG['I3']['media'])} fs y lleva a la misma
-decisión, tanto frente a la hoja tal cual como frente a la hoja reinterpretada con la forma gaussiana (t<sub>0</sub> de {f1(min(t0_todos), 1)} a {f1(max(t0_todos), 1)} entre las tres comparaciones).
-La repetibilidad de la técnica es alta (coeficiente de variación de {f1(cv_lo, 1)} a {f1(cv_hi, 1)} % en las tres corrientes). La razón medido/fábrica no es constante: crece a medida que el pulso de
+decisión (t<sub>0</sub> de {f1(min(t0_todos), 1)} a {f1(max(t0_todos), 1)} entre las dos formas).
+La repetibilidad de la técnica es alta (error estándar de la media de {f1(ee_lo, 2)} a {f1(ee_hi, 2)} fs en las tres corrientes). La razón medido/fábrica no es constante: crece a medida que el pulso de
 fábrica es más corto, lo que apunta a un ensanchamiento que depende del pulso (dispersión del montaje o chirp del láser) y no a un error de
 escala del eje de retardo. Como el plan ejecutado midió una corriente por día, el día quedó confundido con la
 corriente, limitación que se discute. Se concluye que, con la técnica tal como está montada, el láser no reproduce los anchos de la hoja
@@ -293,14 +289,14 @@ pump currents, the pulse widths that the manufacturer measured on this same unit
 76 fs at 6 A and 54 fs at 7 A). Pulse widths were measured with a second-harmonic intensity autocorrelator using the same pulse shape and
 deconvolution factor as the manufacturer (sech², 0.65), and analyzed as a simple comparative design of one mean against a specified value
 (Montgomery's case 2, unknown σ), one test per current. The number of replicates (n = 9 per current) was set from the operating
-characteristic curve of the t test using a previous pilot run (conservative σ = 7.13 fs, δ = 10 fs, α = 0.05, power 0.90). Twenty-seven
+characteristic curve of the t test using a previous pilot run (conservative σ = 7.13 fs, δ = 10 fs, α = 0.05; a power of 0.90 is reached with n = 8 and the plan took 9). Twenty-seven
 traces were measured in three sessions (October 27, 28 and 29, 2026). The measured widths were {r1['media']:.1f} ± {r1['S']:.1f} fs at 5 A,
 {r2['media']:.1f} ± {r2['S']:.1f} fs at 6 A and {r3['media']:.1f} ± {r3['S']:.1f} fs at 7 A (mean ± S). At all three currents
 H<sub>0</sub>: μ = τ<sub>0</sub> is rejected with P-values below 10<sup>−6</sup>, and the 95 % confidence intervals of the difference
 (+{r1['IC'][0] - 107:.1f} to +{r1['IC'][1] - 107:.1f}, +{r2['IC'][0] - 76:.1f} to +{r2['IC'][1] - 76:.1f} and +{r3['IC'][0] - 54:.1f} to
 +{r3['IC'][1] - 54:.1f} fs) lie far outside the ±10 fs band: the measured width is {r1['razon']:.2f}, {r2['razon']:.2f} and
 {r3['razon']:.2f} times the factory value. The Gaussian fit of the same traces gives {RG['I1']['media']:.1f}, {RG['I2']['media']:.1f} and {RG['I3']['media']:.1f} fs and leads to the same
-decision, both against the factory sheet as it stands and against the sheet reinterpreted with the Gaussian shape (t<sub>0</sub> from {min(t0_todos):.1f} to {max(t0_todos):.1f} across the three comparisons). The repeatability of the technique is high (coefficient of variation {cv_lo:.1f}–{cv_hi:.1f} % at the three currents). The measured-to-factory
+decision (t<sub>0</sub> from {min(t0_todos):.1f} to {max(t0_todos):.1f} across the two shapes). The repeatability of the technique is high (standard error of the mean of {ee_lo:.2f}–{ee_hi:.2f} fs at the three currents). The measured-to-factory
 ratio is not constant: it grows as the factory pulse gets shorter, which points to a pulse-dependent broadening (dispersion in the
 setup or laser chirp) rather than to a scale error of the delay axis. Because the
 executed plan measured one current per day, day is confounded with current, a limitation that is discussed. We conclude that, with the
@@ -320,12 +316,17 @@ dispersion, gives {gdd_ref:.0f} fs² per arm and explains {pct(rs)} % of the mea
             ("Autocorrelación de intensidad", "Función A(τ) = ∫ I(t) I(t − τ) dt, medida con un proceso no lineal de segundo orden."),
             ("Curva OC", "Curva de operación característica: probabilidad β de no rechazar H<sub>0</sub> en función de la diferencia δ, para un n dado."),
             ("Deconvolución", "Paso del ancho de la traza Δτ<sub>AC</sub> al ancho del pulso τ<sub>p</sub> con un factor que depende de la forma supuesta."),
+            ("Error estándar de la media", "S/√n: desviación estándar de la media de n réplicas; mide la precisión con que la media muestral estima la media verdadera."),
             ("GDD", "Dispersión de retardo de grupo (group delay dispersion), en fs²; ensancha un pulso al atravesar un material."),
+            ("GVD", "Dispersión de velocidad de grupo (group velocity dispersion), en fs²/mm: el GDD que añade cada milímetro de un material."),
             ("Mode-locking", "Amarre de modos: régimen del láser en que muchos modos oscilan con fase fija y producen un tren de pulsos cortos."),
             ("Patrón τ<sub>0</sub>", "Valor de referencia de la comparación: ancho de pulso de la hoja de pruebas de fábrica a cada corriente."),
+            ("Repetibilidad", "Dispersión de los resultados cuando se mide varias veces lo mismo en las mismas condiciones y en un intervalo corto; aquí, dentro de una sesión."),
             ("Réplica", "Traza completa, nueva e independiente, a corriente fijada de nuevo y barrido reiniciado desde el extremo."),
+            ("Residuo", "Diferencia entre una observación y el valor que le asigna el modelo; aquí, cada ancho menos la media de su corriente."),
             ("SHG", "Generación de segundo armónico (second-harmonic generation): luz a 2ω producida en un cristal no lineal."),
             ("sech²", "Forma de pulso I(t) ∝ sech²(t/t<sub>0</sub>) propia de los láseres de modos amarrados por absorbedor saturable."),
+            ("TOD", "Dispersión de tercer orden (third-order dispersion), en fs³: término cúbico de la fase espectral, el siguiente después del GDD; deforma el pulso de manera asimétrica."),
             ("Traza", "Curva de potencia de segundo armónico contra retardo (o posición del micrómetro) registrada en un barrido.")]
     D.add("<table>" + "".join(f'<tr><td class="l" style="width:28%"><b>{a}</b></td><td class="l">{b}</td></tr>' for a, b in glos) + "</table>")
 
@@ -353,12 +354,13 @@ tres comparaciones independientes, una por nivel.""")
     D.sec(2, "", "Justificación")
     D.p("""La comparación responde una pregunta de ingeniería (¿el láser sigue en especificación?) y a la vez calibra la técnica: si el ancho
 medido coincide con el de fábrica, el autocorrelador queda validado como instrumento de verificación; si no coincide, la magnitud y el
-patrón de la diferencia orientan hacia el láser o hacia el montaje. La literatura presenta la autocorrelación justamente como un monitor
-de rutina del ancho de pulso, sencillo, rápido e independiente (Monmayrant, Weber y Chatel, 2010; Sala, Kenney-Wallace y Hall, 1980).""",
+patrón de la diferencia orientan hacia el láser o hacia el montaje. La literatura presenta la autocorrelación como uno de los
+métodos más usados para estimar la duración de un pulso, por su sencillez (Monmayrant, Weber y Chatel, 2010), y como un monitor del ancho de pulso sencillo, rápido y
+preciso (Sala, Kenney-Wallace y Hall, 1980).""",
         """Desde el diseño de experimentos, el trabajo aplica de forma completa el diseño de comparación simple: definición de la unidad
 experimental y de la réplica, elección del número de réplicas con la curva de operación característica a partir de un piloto, control de
 las condiciones que no se estudian, verificación de supuestos y decisión con prueba de hipótesis e intervalo de confianza. Los factores
-que pueden cambiar el ancho medido se fijan; estudiarlos con un diseño factorial queda como trabajo futuro sobre un instrumento ya
+que pueden cambiar el ancho medido se fijan; estudiarlos con un diseño robusto queda como trabajo futuro sobre un instrumento ya
 verificado.""")
     D.sec(2, "", "Objetivos")
     D.add("<p><b>Objetivo general.</b> Verificar, mediante un diseño de comparación simple, si el ancho de pulso del láser Carmel CFL-05RFF "
@@ -372,8 +374,8 @@ verificado.""")
           "<li>Discutir el resultado desde el diseño usado: potencia alcanzada, limitaciones del plan ejecutado y explicaciones físicas "
           "compatibles con los datos.</li></ol>")
     D.sec(2, "", "Alcance y limitaciones")
-    D.p("""El informe cubre la medición definitiva de 27 trazas (9 por corriente) y su análisis. No se midió el espectro del láser ni se
-calibró de forma independiente el eje de retardo del autocorrelador; la temperatura y la humedad del laboratorio no se registraron. El
+    D.p("""El informe cubre la medición definitiva de 27 trazas (9 por corriente) y su análisis. La temperatura y la humedad del laboratorio no se
+registraron por no contar con la instrumentación necesaria. El
 plan ejecutado midió una corriente por día, de modo que el efecto del día quedó confundido con el de la corriente. Estas limitaciones se
 declaran en la metodología y se discuten en el capítulo 4. El capítulo 5 añade una estimación por cálculo (no una medición) de la dispersión
 del montaje, para explicar parte de la desviación.""")
@@ -392,11 +394,12 @@ láseres de fibra, Calmar incluido, suponen al especificar el ancho:""")
          r"I_{\mathrm{gauss}}(t) = \exp\!\left(-4\ln 2\,\frac{t^2}{\tau_p^2}\right)")
     D.fig(img(f"{figdir}/pulso.png"), "Portadora, envolvente e intensidad de un pulso ultracorto; τ<sub>p</sub> es el ancho a media altura de la intensidad.",
           "Los autores, simulación con las ecuaciones de Diels y Rudolph (2006).")
-    D.p("""Tiempo y frecuencia son pares de Fourier: un pulso corto exige un espectro ancho. El producto tiempo-ancho de banda tiene un mínimo
+    D.p(f"""Tiempo y frecuencia son pares de Fourier: un pulso corto exige un espectro ancho. El producto tiempo-ancho de banda tiene un mínimo
 que depende de la forma, Δν·τ<sub>p</sub> ≥ 0,315 para sech² y 0,441 para gaussiana (Diels y Rudolph, 2006, tabla 1.1; Sala, Kenney-Wallace
 y Hall, 1980, tabla II). Un pulso que cumple la igualdad se llama limitado por transformada; uno con modulación de frecuencia (chirp) es
-más largo que lo que permite su espectro. A 780 nm, un pulso sech² de 54 fs necesita al menos 8,6 nm de ancho espectral; la hoja de
-pruebas del láser reporta 8,5 nm, de modo que el pulso de fábrica está cerca del límite.""")
+más largo que lo que permite su espectro. A 780 nm, un pulso sech² de 54 fs necesita al menos {f1(dl_54, 1)} nm de ancho espectral. La hoja de
+pruebas del láser reporta 8,5 nm a 7 A (tabla 4), con los que un pulso sech² no puede ser más corto que unos {f1(tau_85, 0)} fs: los 70 fs de esa
+misma tabla están cerca de ese límite, mientras que los 54 fs de la tabla 5 quedan por debajo de él.""")
     D.fig(img(f"{figdir}/fourier.png"), "Relación entre la duración del pulso y el ancho de su espectro (pares de Fourier).",
           "Los autores, simulación.")
 
@@ -407,18 +410,18 @@ cavidad, T = 2nL/c, y cuantos más modos participan, más corto es el pulso (Die
 de fibra dopada con erbio con amarre pasivo por absorbedor saturable y segundo armónico a 780 nm; a 50 MHz de tasa de repetición el
 periodo del tren es de 20 ns, de modo que el detector promedia millones de pulsos en cada lectura.""")
     D.fig(img(f"{figdir}/modos.png"), "Suma de 15 modos con la misma fase (tren de pulsos) frente a la misma suma con fases al azar (ruido).",
-          "Los autores, simulación con la ecuación 5.1 de Diels y Rudolph (2006).")
+          "Los autores, simulación con las ecuaciones 5.1 a 5.5 de Diels y Rudolph (2006).")
     D.p("""El ancho de pulso de este láser depende de la corriente de bombeo del amplificador. La hoja de pruebas de fábrica del equipo
 (tabla 5, <i>Laser Output Characterization</i>) lo midió a seis corrientes con la misma técnica de este trabajo; los tres niveles
 del experimento se tomaron de ella.""")
     D.tab("Hoja de pruebas de fábrica del láser (serie 881139), tabla 5: salida contra corriente de bombeo del amplificador",
-          ["Corriente de bombeo (A)", "Potencia media (mW)", "Ancho de pulso (fs)", "Energía por pulso (nJ)", "En el experimento"],
-          [["3", "44", "248", "0,9", "—"], ["4", "114", "170", "2,3", "—"], ["5", "218", "107", "4,4", "I₁"], ["6", "378", "76", "7,6", "I₂"],
-           ["7", "579", "54", "11,6", "I₃"], ["7,23", "607", "51", "12,1", "fuera del rango del controlador (máx. 7,12 A)"]],
+          ["Corriente de bombeo (A)", "Potencia media (mW)", "Ancho de pulso (fs)", "En el experimento"],
+          [["3", "44", "248", "—"], ["4", "114", "170", "—"], ["5", "218", "107", "I₁"], ["6", "378", "76", "I₂"],
+           ["7", "579", "54", "I₃"], ["7,23", "607", "51", "fuera del rango del controlador (máx. 7,12 A)"]],
           "Calmar Laser, hoja de pruebas de fábrica del equipo, sección 4 (fotografiada el 24 oct 2026).", first_left=False)
     D.fig(F.fig_fabrica(), "Ancho de pulso y potencia media de fábrica contra la corriente de bombeo (tabla 5 de la hoja de pruebas).",
           "Los autores, con los datos de la hoja de pruebas de fábrica.")
-    D.p("""Dos detalles de la hoja importan para la comparación. Primero, la nota al pie de todas las hojas de datos de Calmar dice que el
+    D.p("""Dos detalles de la hoja importan para la comparación. Primero, la nota al pie de las hojas de datos de Calmar (Calmar Laser, 2025) dice que el
 ancho se obtiene de la traza de autocorrelación de segundo armónico suponiendo forma sech² y factor de deconvolución 0,65: para que la
 comparación sea justa hay que usar exactamente ese procedimiento. Segundo, a 7 A la tabla 4 de la misma hoja (resultado de aceptación)
 reporta 70 fs, mientras que la tabla 5 reporta 54 fs; se usa la tabla 5 porque mide las tres corrientes con el mismo método, y la
@@ -426,16 +429,30 @@ discrepancia se tiene en cuenta en la discusión. La hoja no declara tolerancia,
 valor puntual sin varianza conocida.""")
 
     D.sec(2, "1.3", "Propagación: dispersión y ensanchamiento del pulso")
-    D.p("""Entre la salida del láser y el cristal del autocorrelador el pulso atraviesa aire, un divisor de haz, una lente y, en el brazo móvil,
-un retrorreflector. Todo material con índice de refracción que depende de la longitud de onda introduce una fase espectral cuyo término
+    D.sec(3, "1.3.1", "Ensanchamiento por dispersión")
+    D.p("""Entre la salida del láser y el cristal del autocorrelador el pulso atraviesa un divisor de haz y una lente, además del aire, cuya
+dispersión es despreciable frente a la del vidrio. Todo material con índice de refracción que depende de la longitud de onda introduce una fase espectral cuyo término
 cuadrático, la dispersión de retardo de grupo (GDD, en fs²), ensancha el pulso y le imprime chirp aunque el espectro no cambie. Para un
-pulso gaussiano limitado por transformada el ancho de salida es (Diels y Rudolph, 2006, ec. 1.125, reescrita con el FWHM):""")
+pulso gaussiano limitado por transformada el ancho de salida es (Diels y Rudolph, 2006, ecs. 1.125 y 1.127, reescritas con el FWHM):""")
     D.eq(r"\tau_{\mathrm{sal}} = \tau_{\mathrm{ent}}\sqrt{1 + \left(\frac{4\ln 2\,\mathrm{GDD}}{\tau_{\mathrm{ent}}^2}\right)^2}")
     D.p("""La fórmula muestra que el ensanchamiento es tanto mayor cuanto más corto es el pulso de entrada: con GDD = 450 fs² (1 cm de vidrio
 BK7 a 800 nm) un pulso de 100 fs pasa a 100,8 fs, pero uno de 30 fs pasa a 51 fs. Este comportamiento, más ensanchamiento para pulsos más
 cortos, se usa en la discusión para interpretar la dependencia de la diferencia con la corriente.""")
     D.fig(img(f"{figdir}/gdd.png"), "Ancho de salida contra dispersión acumulada para varios anchos de entrada (pulso gaussiano sin chirp).",
-          "Los autores, con la ecuación 1.125 de Diels y Rudolph (2006).")
+          "Los autores, con las ecuaciones 1.125 y 1.127 de Diels y Rudolph (2006).")
+    D.sec(3, "1.3.2", "Cómo se calcula el GDD de un montaje")
+    D.p("""El GDD de un montaje es la suma de lo que aporta cada elemento que el pulso atraviesa o en el que se refleja. A grandes rasgos, el
+cálculo tiene cuatro pasos:""")
+    D.add("<ol><li>Hacer el inventario del camino óptico: qué vidrios atraviesa el pulso, con qué espesor L, y en cuántos espejos se refleja.</li>"
+          "<li>Obtener el índice de refracción n(λ) de cada material con su ecuación de Sellmeier, una fórmula empírica que publica el fabricante del vidrio.</li>"
+          "<li>Calcular la dispersión de velocidad de grupo (GVD, en fs²/mm) de cada material a la longitud de onda del láser. Es la segunda derivada del número de "
+          "onda k(ω) = n(ω)ω/c respecto de la frecuencia angular ω, y dice cuánto GDD añade cada milímetro de material.</li>"
+          "<li>Multiplicar cada GVD por el espesor atravesado y sumar. Los espejos no se atraviesan: cada reflexión aporta el GDD de su recubrimiento, que es un dato del fabricante.</li></ol>")
+    D.eq(r"\mathrm{GVD} = \frac{d^{2}k}{d\omega^{2}} = \frac{\lambda^{3}}{2\pi c^{2}}\,\frac{d^{2}n}{d\lambda^{2}}, \qquad "
+         r"\mathrm{GDD}_{\mathrm{total}} = \sum_i \mathrm{GVD}_i\,L_i + \sum_j \mathrm{GDD}_{\mathrm{espejo},\,j}")
+    D.p(f"""Como referencia, a 780 nm el vidrio N-BK7 tiene una GVD de {f1(gvd_bk7, 1)} fs²/mm y el aire de unos {f1(gdd_aire_m, 0)} fs² por metro, unas dos mil veces menos: por
+eso el vidrio domina el GDD y la dispersión del aire se desprecia. Con el GDD total, la ecuación de la sección 1.3.1 da el ancho de salida de un pulso
+gaussiano; para otras formas el pulso se propaga numéricamente (Diels y Rudolph, 2006, cap. 1). El capítulo 5 aplica este procedimiento al autocorrelador del laboratorio.""")
 
     D.sec(2, "1.4", "La autocorrelación de intensidad")
     D.sec(3, "1.4.1", "Por qué el pulso tiene que medirse a sí mismo")
@@ -455,15 +472,15 @@ el camino en 2Δx y el retardo es""")
     D.eq(r"\tau = \frac{2\,\Delta x}{c} = 6{,}6713\ \text{fs por µm}")
     D.p("""El factor 2 es el de un brazo con retrorreflector (ida y vuelta), y el micrómetro mueve directamente el retrorreflector. Esta
 conversión es el único parámetro de calibración del eje de tiempo: un error de escala multiplicaría todos los anchos por una misma constante.
-La literatura recomienda verificarla (desplazando el brazo una distancia conocida, insertando una lámina de vidrio de espesor conocido o
-contando franjas de la traza interferométrica; Diels y Rudolph, 2006, fig. 9.6; Donnelly y Grossman, 1998). En este trabajo no se hizo esa
-verificación independiente; la sección 4.3.1 muestra que el patrón de los datos no es el de un error de escala.""")
+La literatura describe cómo verificarla: insertando en un brazo una lámina de vidrio de espesor conocido (Diels y Rudolph, 2006, fig. 9.6) o
+contando las franjas de la traza interferométrica, separadas un periodo óptico (Donnelly y Grossman, 1998). La sección 4.3.1 muestra que el
+patrón de los datos no es el de un error de escala.""")
     D.fig(F.esquema_autocorrelador(), "Esquema del autocorrelador de intensidad usado: interferómetro con brazo de retardo sobre micrómetro, cristal de segundo armónico, filtro y detector.",
           "Los autores, a partir de Diels y Rudolph (2006, cap. 9) y del montaje del laboratorio.")
     D.sec(3, "1.4.3", "Generación de segundo armónico y señal registrada")
     D.p("""La polarización de un medio no lineal tiene un término proporcional al cuadrado del campo, P = ε<sub>0</sub>(χ<sup>(1)</sup>E +
-χ<sup>(2)</sup>E² + …), que oscila al doble de la frecuencia óptica: es la generación de segundo armónico (Franken et al., 1961; Boyd, 2020).
-La intensidad generada en un cristal de longitud L es""")
+χ<sup>(2)</sup>E² + …), que oscila al doble de la frecuencia óptica: es la generación de segundo armónico, observada por primera vez por Franken et al. (1961).
+La intensidad generada en un cristal de longitud L es (Boyd, 2020, cap. 2)""")
     D.eq(r"I_{2\omega} \propto d_{\mathrm{ef}}^{2}\,L^{2}\,I_{\omega}^{2}\,\operatorname{sinc}^{2}\!\left(\frac{\Delta k\,L}{2}\right), \qquad \Delta k = k(2\omega) - 2k(\omega)")
     D.p("""La señal es máxima cuando se cumple el ajuste de fase Δk = 0, que se logra orientando un cristal birrefringente (BBO, KDP) al ángulo
 adecuado. Como la señal es proporcional al cuadrado de la intensidad, cuando las dos copias del pulso se superponen en el cristal la
@@ -475,20 +492,22 @@ la señal registrada en función del retardo es la autocorrelación de intensida
           "Los autores, simulación para un pulso sech² de 60 fs.")
     D.p("""A(τ) es siempre simétrica y no contiene información de fase: no distingue un pulso con chirp de uno más largo sin chirp
 (Monmayrant, Weber y Chatel, 2010; Chung y Weiner, 2001). En geometría colineal con detección promediada aparece un fondo constante y la
-relación pico a fondo es 3:1; con resolución de franjas (autocorrelación interferométrica) la relación es 8:1. Esas relaciones sirven como
+relación pico a fondo es 3:1; con resolución de franjas (autocorrelación interferométrica) la relación es 8:1 (Diels y Rudolph, 2006, sec. 9.2). Esas relaciones sirven como
 control de la alineación. Las trazas de este trabajo tienen fondo nulo (la señal en las alas es cero dentro del desplazamiento del
 detector), como corresponde a una medición sin fondo.""")
     D.fig(img(f"{figdir}/trazas.png"), "Los tres tipos de traza de autocorrelación para un mismo pulso sech²: no colineal (sin fondo), colineal promediada (3:1) e interferométrica (8:1).",
-          "Los autores, simulación según Diels y Rudolph (2006, fig. 9.1).")
-    D.p("""El espesor del cristal es un compromiso: un cristal largo da más señal (∝ L²) pero acepta menos ancho de banda y, por desajuste de
-velocidad de grupo entre la fundamental y el armónico, alarga la traza medida (Weiner, 1983; Diels y Rudolph, 2006, pág. 468). Ese es un
-sesgo sistemático hacia anchos mayores que se declara como posible contribución en la discusión.""")
+          "Los autores, simulación según Diels y Rudolph (2006, secs. 9.2 y 9.3).")
+    D.p("""El espesor del cristal es un compromiso: un cristal largo da más señal (∝ L²) pero acepta menos ancho de banda: el segundo armónico sale
+filtrado y la traza medida resulta más ancha que la real (Diels y Rudolph, 2006, pág. 468). El desajuste de velocidad de grupo entre la fundamental y el
+armónico también deforma la traza, y el ancho aparente puede quedar mayor o menor que el real según la forma del pulso (Weiner, 1983). Es una posible
+fuente de sesgo sistemático que se declara en la discusión.""")
     D.fig(img(f"{figdir}/sinc.png"), "Curva de ajuste de fase sinc²(ΔkL/2) para dos espesores de cristal: el cristal delgado acepta más ancho de banda; el grueso da más señal.",
           "Los autores, simulación.")
 
     D.sec(2, "1.5", "De la traza al ancho del pulso: deconvolución")
     D.p("""El ancho a media altura de la traza, Δτ<sub>AC</sub>, es mayor que el del pulso por un factor que depende de la forma supuesta. Los
-valores de Sala, Kenney-Wallace y Hall (1980, tabla II) y de Diels y Rudolph (2006, tabla 9.1) son los de la tabla siguiente. Para un pulso
+valores de Sala, Kenney-Wallace y Hall (1980, tabla II) son los de la tabla siguiente; Diels y Rudolph (2006, tabla 9.1) dan los mismos para las formas
+gaussiana y sech². Para un pulso
 sech² la autocorrelación de intensidad tiene forma cerrada:""")
     D.eq(r"A_{\mathrm{sech}}(\tau) = \frac{3\,[u\coth u - 1]}{\sinh^{2} u}, \qquad u = \frac{\tau}{t_0}, \qquad "
          r"\Delta\tau_{AC} = 1{,}543\,\tau_p \ \Rightarrow\ \tau_p = 0{,}648\,\Delta\tau_{AC}")
@@ -497,10 +516,10 @@ este trabajo usa el mismo. La misma traza da anchos que difieren un 9 % entre la
 usar la forma que él usó. La ambigüedad es inherente a la técnica: pulsos distintos pueden tener la misma autocorrelación y el mismo
 espectro (Chung y Weiner, 2001), y la conclusión es siempre sobre el ancho bajo la forma supuesta.""")
     D.tab("Factores de deconvolución y producto tiempo-ancho de banda según la forma del pulso",
-          ["Forma del pulso", "τ<sub>p</sub>/Δτ<sub>AC</sub>", "Δτ<sub>AC</sub>/τ<sub>p</sub>", "Δν·τ<sub>p</sub> mínimo"],
-          [["Cuadrada", "1", "1", "0,886"], ["Gaussiana", "0,7071", "1,414", "0,441"], ["sech²", "0,6482", "1,543", "0,315"],
-           ["Lorentziana", "0,5000", "2,000", "0,221"]],
-          "Sala, Kenney-Wallace y Hall (1980), tabla II; Diels y Rudolph (2006), tabla 9.1.")
+          ["Forma del pulso", "τ<sub>p</sub>/Δτ<sub>AC</sub>", "Δν·τ<sub>p</sub> mínimo"],
+          [["Cuadrada", "1", "0,886"], ["Gaussiana", "0,7071", "0,441"], ["sech²", "0,6482", "0,315"],
+           ["Lorentziana", "0,5000", "0,221"]],
+          "Sala, Kenney-Wallace y Hall (1980), tabla II.")
     D.fig(img(f"{figdir}/deconv.png"), "Una misma traza de 100 fs de ancho da 70,7 fs si se supone pulso gaussiano y 64,8 fs si se supone sech².",
           "Los autores, simulación.")
     D.p("""Con un barrido de paso grueso (aquí 10 µm = 66,7 fs, 4 o 5 lecturas dentro del ancho a media altura), leer Δτ<sub>AC</sub>
@@ -508,8 +527,7 @@ interpolando entre dos lecturas separadas 67 fs es poco preciso. Por eso los est
 cuadrados de toda la traza al modelo""")
     D.eq(r"y(\tau) = B + A\,g(\tau - \tau_c;\,\tau_p), \qquad g = A_{\mathrm{sech}}\ \text{o}\ A_{\mathrm{gauss}}")
     D.p("""con amplitud A, fondo B, centro τ<sub>c</sub> y ancho τ<sub>p</sub> libres. El ajuste sech² es la forma de referencia para la decisión, porque es la que usa
-el fabricante; el ajuste gaussiano se reporta completo al lado y se somete a la misma prueba. El FWHM interpolado con el factor 0,65 (el cálculo de la hoja
-de Excel de registro) se reporta como comprobación. El centro libre hace que el resultado no dependa del cero del eje de retardo.""")
+el fabricante; el ajuste gaussiano se reporta completo al lado y se somete a la misma prueba. El centro libre hace que el resultado no dependa del cero del eje de retardo.""")
     D.p("""Una última advertencia de la literatura: si el tren de pulsos no es estable, la autocorrelación promediada muestra un pico angosto
 sobre un pedestal ancho (artefacto coherente), y el pico no es el pulso (Ratner et al., 2012). Por eso se barre un rango amplio de retardo y
 se reporta la traza completa.""")
@@ -522,8 +540,9 @@ cavidad, temperatura y tiempo de calentamiento. En la propagación: el vidrio at
 En el proceso no lineal: espesor del cristal, ángulo de ajuste de fase y potencia. En la geometría y el retardo: calibración del eje,
 ángulo de cruce y superposición de los haces. En la detección: saturación, ruido y número de pulsos promediados. En la interpretación: la
 forma supuesta, el método de ajuste y el nivel del fondo. Son muchos, varios interactúan y algunos no se pueden separar (el chirp de la
-fuente y el GDD del montaje producen el mismo efecto). En este trabajo todos se fijan, y los que no se pueden fijar (fluctuaciones del
-láser, ruido de lectura) quedan como error experimental, que es lo que estiman las réplicas.""")
+fuente y el GDD del montaje producen el mismo efecto). En este trabajo se fijan los que se pueden fijar. Los que no (fluctuaciones del
+láser, ruido de lectura, y la temperatura y la humedad del laboratorio, que no se controlaron ni se registraron) quedan como error experimental,
+que es lo que estiman las réplicas, o, si cambian de un día a otro, dentro del efecto del día (sección 2.6).""")
     D.fig(img(f"{figdir}/ishikawa.png"), "Diagrama de causa y efecto de las fuentes de variación del ancho de pulso medido.", "Los autores.")
 
     D.sec(2, "1.7", "El diseño de comparación simple")
@@ -546,10 +565,11 @@ moderadas de la normalidad afectan poco a la prueba t para medias (Montgomery, 2
     D.p("""y el parámetro de interés en cada nivel es μ<sub>k</sub> − τ<sub>0,k</sub>. No es un diseño de un solo factor: no interesa si las
 medias difieren entre corrientes (se sabe que difieren) sino si cada una coincide con su patrón. Cada H<sub>0</sub> se decide con su muestra,
 su S<sub>k</sub> y su t<sub>0</sub>; la igualdad de varianzas no es un supuesto de la prueba por nivel. La comparación entre niveles (por
-ejemplo, la razón ȳ<sub>k</sub>/τ<sub>0,k</sub>) queda como diagnóstico descriptivo.""")
+ejemplo, la razón ȳ<sub>k</sub>/τ<sub>0,k</sub>) queda como diagnóstico descriptivo. Los supuestos sobre el error ε<sub>kj</sub> se verifican con los
+residuos del modelo, e<sub>kj</sub> = y<sub>kj</sub> − ȳ<sub>k</sub>: cada ancho menos la media de su corriente.""")
     D.sec(3, "1.7.3", "Número de réplicas: curva de operación característica")
     D.p("""La probabilidad β de no rechazar H<sub>0</sub> cuando la media verdadera difiere de μ<sub>0</sub> en δ depende de n, de α y de
-d = δ/σ (Montgomery, 2004, sec. 2-4.2). Las curvas OC grafican β contra d para cada n; el procedimiento es fijar la diferencia δ que importa
+d = δ/σ (Montgomery, 2004, sec. 2-4.2, donde las curvas se presentan para la comparación de dos medias). Las curvas OC grafican β contra d para cada n; el procedimiento es fijar la diferencia δ que importa
 detectar, una estimación previa y conservadora de σ, y la potencia deseada, y leer n. Para la prueba t de una muestra la potencia exacta
 se calcula con la distribución t no central:""")
     D.eq(r"1 - \beta = P\!\left(|T'| > t_{\alpha/2,\,n-1}\right), \qquad T' \sim t_{n-1}\!\left(\lambda = d\sqrt{n}\right),\qquad d = \frac{\delta}{\sigma}")
@@ -573,9 +593,9 @@ del día, y la diferencia ȳ<sub>k</sub> − τ<sub>0,k</sub> incluye el sesgo d
            ["Patrón τ<sub>0</sub>", "Hoja de pruebas de fábrica del equipo, tabla 5: 107 fs (5 A), 76 fs (6 A), 54 fs (7 A); sech², factor 0,65."],
            ["Autocorrelador", "Interferómetro tipo Michelson con brazo móvil de retrorreflector sobre platina con micrómetro (resolución 10 µm), lente, cristal de segundo armónico, filtro y detector con medidor de potencia (lectura en W)."],
            ["Eje de retardo", "τ = 2Δx/c = 6,6713 fs por µm; 22 posiciones fijas de 0 a 210 µm (0 a 1401 fs)."],
-           ["Respuesta", "τ<sub>p</sub> (fs): ajuste sech² y ajuste gaussiano de toda la traza; FWHM × 0,65 como comprobación."],
+           ["Respuesta", "τ<sub>p</sub> (fs): ajuste sech² y ajuste gaussiano de toda la traza."],
            ["Condiciones fijas", "Forma y factor del fabricante; calentamiento del láser antes de medir; mismo programa de análisis; paso de 10 µm; barrido siempre en el mismo sentido; potencia del láser por debajo de la saturación del detector."],
-           ["No controlado", "Temperatura y humedad del laboratorio (sin medidores: se anota la hora y se declara); potencia media del láser (no se registró en los libros)."],
+           ["No controlado", "Temperatura y humedad del laboratorio (no se contó con la instrumentación para registrarlas)."],
            ["Registro", "Un libro de Excel por corriente (hojas Instrucciones, Configuración, Registro, Resumen, R01–R12) con el cálculo fijo de Δτ<sub>AC</sub> y τ<sub>p</sub>; análisis independiente en Python (scipy)."]])
     D.sec(2, "2.2", "Variable respuesta, unidad experimental y réplica")
     D.p("""La variable respuesta es el ancho de pulso τ<sub>p</sub> en femtosegundos, obtenido de cada traza con el método del fabricante. La
@@ -588,9 +608,9 @@ no se apaga entre réplicas.""")
     D.p("""Diseño de comparación simple, caso 2 (una media frente a un patrón, σ desconocida), aplicado por nivel. Tres niveles de corriente
 de bombeo, elegidos entre los de la hoja de fábrica por ser los de mayor señal de segundo armónico (7,23 A supera el máximo del
 controlador). Nivel de significancia α = 0,05, dos colas.""")
-    D.tab("Hipótesis por nivel", ["Nivel", "Corriente", "τ<sub>0</sub> (fs)", "H<sub>0</sub>", "H<sub>A</sub>", "Regla de rechazo (n = 9)"],
-          [["I₁", "5 A", "107", "μ₁ = 107", "μ₁ ≠ 107", f"|t₀| > {f1(tcrit, 3)}"], ["I₂", "6 A", "76", "μ₂ = 76", "μ₂ ≠ 76", f"|t₀| > {f1(tcrit, 3)}"],
-           ["I₃", "7 A", "54", "μ₃ = 54", "μ₃ ≠ 54", f"|t₀| > {f1(tcrit, 3)}"]], first_left=False)
+    D.tab("Hipótesis por nivel", ["Nivel", "H<sub>0</sub>", "H<sub>A</sub>", "Regla de rechazo (n = 9)"],
+          [[NOM["I1"], "μ₁ = 107 fs", "μ₁ ≠ 107 fs", f"|t₀| > {f1(tcrit, 3)}"], [NOM["I2"], "μ₂ = 76 fs", "μ₂ ≠ 76 fs", f"|t₀| > {f1(tcrit, 3)}"],
+           [NOM["I3"], "μ₃ = 54 fs", "μ₃ ≠ 54 fs", f"|t₀| > {f1(tcrit, 3)}"]], first_left=False)
     D.p("""Además de la prueba, la decisión práctica se toma con el intervalo de confianza del 95 % de μ<sub>k</sub> − τ<sub>0,k</sub> frente a
 una banda de ±10 fs: si el intervalo queda dentro de la banda, el nivel se declara conforme; si queda por fuera, hay una desviación; si
 cruza el límite, el resultado es no concluyente. El valor δ = 10 fs se justificó en el protocolo con la regla de precedencia: la hoja de
@@ -604,11 +624,11 @@ la mayor desviación estándar fue S = {f1(S1, 2)} fs (5 A, n = {n1}). La σ pre
 central da potencia ≥ 0,90 con n = {pil['n']} réplicas por corriente (potencia {f1(pil['potencia_n'], 3)}). El plan del protocolo fue de 9 réplicas por
 corriente (3 réplicas por corriente y por día durante tres días, en orden sorteado), con lo que la potencia prevista para 10 fs es
 {f1(potencia(9, pil['d']), 3)} y la menor diferencia detectable con potencia 0,90 es {f1(pil['delta_det']['9'], 1)} fs.""")
-    D.tab("Número de réplicas por corriente según el estimador (piloto del 24 oct 2026)",
-          ["Estimador", "S mayor del piloto (fs)", "σ conservadora (fs)", "d = 10/σ", "n (potencia ≥ 0,90)"],
+    D.tab("Número de réplicas por corriente según la forma del ajuste (piloto del 24 oct 2026)",
+          ["Ajuste", "S mayor del piloto (fs)", "σ conservadora (fs)", "n (potencia ≥ 0,90)"],
           [[k.replace("fwhm_sech", "FWHM × 0,65 (sech²)").replace("fwhm_gauss", "FWHM × 0,7071 (gauss)").replace("fit_sech", "Ajuste sech²").replace("fit_gauss", "Ajuste gaussiano"),
-            f1(P["resumen"][f"{k}|sin_R01"]["S_max"], 2), f1(P["resumen"][f"{k}|sin_R01"]["sigma"], 2), f1(P["resumen"][f"{k}|sin_R01"]["d"], 2),
-            str(P["resumen"][f"{k}|sin_R01"]["n"])] for k in ("fwhm_sech", "fwhm_gauss", "fit_sech", "fit_gauss")],
+            f1(P["resumen"][f"{k}|sin_R01"]["S_max"], 2), f1(P["resumen"][f"{k}|sin_R01"]["sigma"], 2),
+            str(P["resumen"][f"{k}|sin_R01"]["n"])] for k in ("fit_sech", "fit_gauss")],
           "Los autores, informe del piloto (24 oct 2026).")
     D.fig(img(f"{figdir}/../../protocolo/figuras/oc.png"), "Curva de operación característica de la prueba t de una muestra usada para fijar n (σ = 7,13 fs, α = 0,05, dos colas).",
           "Los autores, presentación del protocolo (25 oct 2026).")
@@ -619,30 +639,26 @@ corriente (3 réplicas por corriente y por día durante tres días, en orden sor
           "<li>En cada una de las 22 posiciones (0 a 210 µm) anotar la potencia óptica de segundo armónico leída en el medidor (W) en la columna B de la hoja Rk del libro.</li>"
           "<li>Anotar la hora de inicio y de fin de cada traza en el Registro. No descartar ninguna traza en el momento; una traza solo se descarta por una causa anotada al tomarla, nunca por el valor que dio, y se repone (hojas R10–R12).</li>"
           "<li>Repetir desde el paso 2 hasta completar las 9 réplicas de la corriente.</li>"
-          "<li>Analizar con el programa fijo: fondo (promedio de las 2 lecturas de cada ala), normalización, cruces a media altura interpolados, Δτ<sub>AC</sub>, τ<sub>p</sub> = 0,65·Δτ<sub>AC</sub> y estado de la traza (Excel); ajuste sech² y gaussiano de toda la traza (Python).</li></ol>")
+          "<li>Analizar con el programa fijo: fondo (promedio de las 2 lecturas de cada ala), normalización, cruces a media altura interpolados, Δτ<sub>AC</sub>, τ<sub>p</sub> = 0,65·Δτ<sub>AC</sub> y estado de la traza (Excel, como control durante la medición); ajuste sech² y gaussiano de toda la traza (Python).</li></ol>")
     D.sec(2, "2.6", "Plan previsto y plan ejecutado")
     D.p("""El protocolo preveía tres sesiones con las tres corrientes mezcladas en orden sorteado dentro de cada día (3 réplicas por corriente
 y por día), de modo que el día quedara balanceado. Por disponibilidad del laboratorio el plan ejecutado fue distinto: cada corriente se
 midió completa en un día, el 27, el 28 y el 29 de octubre de 2026, con las 9 réplicas seguidas. Con ese plan el día queda confundido con la
 corriente: la S de cada corriente mide solo la repetibilidad dentro de la sesión, y cualquier diferencia entre sesiones (calentamiento,
 temperatura, alineación) se suma a la diferencia frente al patrón. La figura siguiente contrasta los dos planes y la tabla resume las
-sesiones. La hora de encendido del láser y la temperatura no quedaron anotadas en los libros.""")
+sesiones.""")
     D.fig(F.esquema_diseno(dias), "Plan balanceado del protocolo frente al plan ejecutado (una corriente por día).", "Los autores.")
     D.tab("Sesiones de medición ejecutadas",
-          ["Nivel", "Fecha", "Trazas", "Primera traza (inicio)", "Última traza (fin)", "Duración media por traza (min)", "Entre inicios (min)", "Válidas"],
-          [[NOM[c], d["fecha"], str(d["n_trazas"]), d["primera"], d["ultima_fin"] if c != "I2" else "07:57 (hora de fin de R09 igual a la de inicio: error de anotación)",
-            f1(d["duracion_media"], 1), f1(d["entre_inicios_media"], 1), f"{d['n_validas']} de 9"] for c, d in dias.items()],
+          ["Nivel", "Fecha", "Trazas válidas", "Inicio de la primera traza"],
+          [[NOM[c], d["fecha"], f"{d['n_validas']} de 9", d["primera"]] for c, d in dias.items()],
           first_left=False)
     D.sec(2, "2.7", "Análisis estadístico")
-    D.p("""Por corriente: gráficas (diagrama de puntos con τ<sub>0</sub> marcado y τ<sub>p</sub> contra el orden de medición); supuestos de la
-prueba t (normalidad con gráfica de probabilidad normal, prueba de Shapiro-Wilk y estadístico de Anderson-Darling; independencia con la
-gráfica contra el orden y el estadístico de Durbin-Watson); prueba t de una muestra con n, ȳ, S, error estándar, t<sub>0</sub>, grados de
-libertad, valor P e IC del 95 %; decisión frente a la banda de ±10 fs; potencia alcanzada con la S real y δ detectable. El mismo
-cálculo se aplica al ajuste gaussiano, frente a la hoja de fábrica tal cual (107, 76 y 54 fs) y frente a la hoja reinterpretada con la misma forma
-(sección 3.4.2). Como análisis de sensibilidad: el mismo cálculo con el estimador FWHM × 0,65 y la prueba no paramétrica de Wilcoxon de rangos con
-signo frente a τ<sub>0</sub>, para las dos formas. Como diagnóstico entre niveles: pruebas de Levene y Bartlett, ANOVA de un
-factor de τ<sub>p</sub> por corriente y razón ȳ<sub>k</sub>/τ<sub>0,k</sub>. Los cálculos se hicieron en Python (numpy, scipy) y se
-verificaron contra el libro de Excel (t<sub>0</sub>, P e IC del estimador FWHM coinciden en las tres corrientes).""")
+    D.p("""Por corriente: diagrama de puntos con τ<sub>0</sub> marcado; supuestos de la prueba t, verificados sobre los residuos (cada ancho menos la
+media de su corriente): normalidad con la gráfica de probabilidad normal, la prueba de Shapiro-Wilk y el estadístico de Anderson-Darling, e independencia con
+la gráfica de los residuos contra el orden de medición y el estadístico de Durbin-Watson; si la normalidad queda en duda, la prueba no paramétrica de Wilcoxon
+de rangos con signo como respaldo; prueba t de una muestra con n, ȳ, S, error estándar, t<sub>0</sub>, grados de libertad, valor P e IC del 95 %; decisión
+frente a la banda de ±10 fs; potencia alcanzada con la S observada y diferencia mínima detectable. El mismo cálculo se aplica al ajuste gaussiano, frente a
+los mismos valores de la hoja de fábrica (sección 3.4.2). Los cálculos se hicieron en Python (numpy, scipy).""")
 
     # ============================================================== resultados
     D.sec(1, "3.", "Resultados", cap=True)
@@ -651,167 +667,142 @@ verificaron contra el libro de Excel (t<sub>0</sub>, P e IC del estimador FWHM c
 reposiciones. Las figuras siguientes muestran cada traza con su ajuste sech² (línea continua) y gaussiano (discontinua). El ajuste sech²
 describe las 27 trazas con R² ≥ {f1(r2_min, 3)}. Al revisar el libro de 6 A se encontró que la lectura en 130 µm de la traza R03 se había digitado
 con un orden de magnitud de menos (2,66 × 10<sup>−6</sup> W en lugar de 2,66 × 10<sup>−5</sup> W); se corrigió en el libro el 4 de diciembre de 2026 y todo
-el análisis se rehízo con el dato corregido. La señal de alarma fue el R² de esa traza (0,892 antes de corregir, {f1(r2_r03, 3)} después), y por eso la
-recomendación de un control de calidad por traza se mantiene. En 5 A el pico de la traza quedó en ≈ 118 µm y el barrido
-cubrió 2,3 anchos de autocorrelación a la izquierda y 1,8 a la derecha (el libro marcó el aviso correspondiente); en 6 y 7 A cubrió más de
-2,4 anchos a cada lado. El pico de señal fue de 100 a 360 veces el nivel de las alas.""")
+el análisis se rehízo con el dato corregido. La señal de alarma fue el R² de esa traza (0,892 antes de corregir, {f1(r2_r03, 3)} después).""")
     for c in ("I1", "I2", "I3"):
         D.fig(F.fig_trazas(dias, c), f"Las nueve trazas a {CUR[c]} ({dias[c]['fecha']}) con los ajustes sech² (línea continua) y gaussiano (discontinua). Potencia en W, como la da el medidor.",
               "Los autores.")
     filas = []
     for c in ("I1", "I2", "I3"):
         for t in dias[c]["trazas"]:
-            filas.append([f"{t['hoja']} ({CUR[c]})", t["inicio"], t["fin"], str(t["lect_fwhm"]), f1(t["fwhm_fs"]), f1(t["taup_fwhm_sech"]),
-                          f1(t["fit_sech"]["tau_p"]), f1(t["fit_sech"]["se_tau_p"]), f1(t["fit_sech"]["r2"], 4),
+            filas.append([f"{t['hoja']} ({CUR[c]})", f1(t["fit_sech"]["tau_p"]), f1(t["fit_sech"]["r2"], 4),
                           f1(t["fit_gauss"]["tau_p"]), f1(t["fit_gauss"]["r2"], 4)])
-    D.tab("Resultado por traza: ancho a media altura de la traza y ancho de pulso con los tres estimadores",
-          ["Traza", "Inicio", "Fin", "Lect. en FWHM", "Δτ<sub>AC</sub> (fs)", "τ<sub>p</sub> FWHM × 0,65 (fs)", "τ<sub>p</sub> ajuste sech² (fs)", "± EE", "R²", "τ<sub>p</sub> ajuste gauss (fs)", "R²"],
+    D.tab("Resultado por traza: ancho de pulso con el ajuste sech² y con el ajuste gaussiano",
+          ["Traza", "τ<sub>p</sub> ajuste sech² (fs)", "R² (sech²)", "τ<sub>p</sub> ajuste gauss (fs)", "R² (gauss)"],
           filas, cls="nw")
     D.sec(2, "3.2", "Resumen por corriente")
     t_desc = D.tab("Estadísticos descriptivos de τ<sub>p</sub> por corriente (ajuste sech²) y comparación con la hoja de fábrica",
-          ["Nivel", "n", "Media ȳ (fs)", "S (fs)", "CV (%)", "EE = S/√n (fs)", "Mín. (fs)", "Máx. (fs)", "τ<sub>0</sub> (fs)", "ȳ − τ<sub>0</sub> (fs)", "ȳ/τ<sub>0</sub>"],
-          [[NOM[c], str(R[c]["n"]), f1(R[c]["media"], 2), f1(R[c]["S"], 2), f1(R[c]["CV"], 2), f1(R[c]["EE"], 2), f1(min(R[c]["valores"])), f1(max(R[c]["valores"])),
+          ["Nivel", "n", "Media ȳ (fs)", "S (fs)", "Error estándar (fs)", "τ<sub>0</sub> (fs)", "ȳ − τ<sub>0</sub> (fs)", "ȳ/τ<sub>0</sub>"],
+          [[NOM[c], str(R[c]["n"]), f1(R[c]["media"], 2), f1(R[c]["S"], 2), f1(R[c]["EE"], 2),
             f1(R[c]["tau0"], 0), f1(R[c]["dif"]), f1(R[c]["razon"], 2)] for c in R], first_left=False, cls="nw")
     D.fig(F.fig_puntos(R), "Diagrama de puntos de τ<sub>p</sub> por corriente (ajuste sech²), con la media, su IC del 95 % y el valor de fábrica τ<sub>0</sub>.",
           "Los autores.")
     D.p(f"""Dos cosas se ven de inmediato. La dispersión entre réplicas es muy pequeña en las tres corrientes (S de {f1(R['I1']['S'], 2)}, {f1(R['I2']['S'], 2)} y {f1(R['I3']['S'], 2)} fs,
-CV ≈ 1 %), menor incluso que la del piloto. Y las medias quedan muy lejos de los valores de fábrica:
+con un error estándar de la media, S/√n, de {f1(R['I1']['EE'], 2)}, {f1(R['I2']['EE'], 2)} y {f1(R['I3']['EE'], 2)} fs). Y las medias quedan muy lejos de los valores de fábrica:
 {f1(R['I1']['razon'], 2)} veces a 5 A, {f1(R['I2']['razon'], 2)} veces a 6 A y {f1(R['I3']['razon'], 2)} veces a 7 A, con la razón creciendo hacia la corriente alta
-(el pulso más corto), igual que en el piloto.""")
-    t_desc_g = D.tab("Estadísticos descriptivos de τ<sub>p</sub> por corriente (ajuste gaussiano) y comparación con la hoja de fábrica tal cual (τ<sub>0</sub>) y reinterpretada con la forma gaussiana (τ<sub>0,G</sub>)",
-          ["Nivel", "n", "Media ȳ (fs)", "S (fs)", "CV (%)", "EE = S/√n (fs)", "Mín. (fs)", "Máx. (fs)", "τ<sub>0</sub> (fs)", "ȳ − τ<sub>0</sub> (fs)", "ȳ/τ<sub>0</sub>",
-           "τ<sub>0,G</sub> (fs)", "ȳ/τ<sub>0,G</sub>"],
-          [[NOM[c], str(RG[c]["n"]), f1(RG[c]["media"], 2), f1(RG[c]["S"], 2), f1(RG[c]["CV"], 2), f1(RG[c]["EE"], 2), f1(min(RG[c]["valores"])), f1(max(RG[c]["valores"])),
-            f1(RG[c]["tau0"], 0), f1(RG[c]["dif"]), f1(RG[c]["razon"], 2), f1(RGb[c]["tau0"], 1), f1(RGb[c]["razon"], 2)] for c in RG], first_left=False, cls="nw")
-    D.p(f"""Con las mismas trazas, el ajuste gaussiano da entre +{f1(min(sesgo_g), 0)} % y +{f1(max(sesgo_g), 0)} % más que el sech²,
-mientras que la dispersión entre réplicas es del mismo orden (S de {f1(RG['I1']['S'], 2)}, {f1(RG['I2']['S'], 2)} y {f1(RG['I3']['S'], 2)} fs; CV ≈ 1 %). La razón con la hoja tal cual
-(ȳ/τ<sub>0</sub>) es {f1(RG['I1']['razon'], 2)}, {f1(RG['I2']['razon'], 2)} y {f1(RG['I3']['razon'], 2)}; con la hoja reinterpretada (ȳ/τ<sub>0,G</sub>), {f1(RGb['I1']['razon'], 2)}, {f1(RGb['I2']['razon'], 2)} y {f1(RGb['I3']['razon'], 2)}. La
-tabla {t_desc_g} es gemela de la tabla {t_desc}.""")
+(el pulso más corto).""")
+    t_desc_g = D.tab("Estadísticos descriptivos de τ<sub>p</sub> por corriente (ajuste gaussiano) y comparación con la hoja de fábrica",
+          ["Nivel", "n", "Media ȳ (fs)", "S (fs)", "Error estándar (fs)", "τ<sub>0</sub> (fs)", "ȳ − τ<sub>0</sub> (fs)", "ȳ/τ<sub>0</sub>"],
+          [[NOM[c], str(RG[c]["n"]), f1(RG[c]["media"], 2), f1(RG[c]["S"], 2), f1(RG[c]["EE"], 2),
+            f1(RG[c]["tau0"], 0), f1(RG[c]["dif"]), f1(RG[c]["razon"], 2)] for c in RG], first_left=False, cls="nw")
+    D.p(f"""Con las mismas trazas, el ajuste gaussiano da entre +{f1(min(sesgo_g), 0)} % y +{f1(max(sesgo_g), 0)} % más que el sech²
+(algo más que el 9 % que da el cociente de los factores de deconvolución, 0,7071/0,6482, porque cada forma se ajusta a toda la traza, alas incluidas,
+y no solo a su ancho a media altura), mientras que la dispersión entre réplicas es del mismo orden (S de {f1(RG['I1']['S'], 2)}, {f1(RG['I2']['S'], 2)} y {f1(RG['I3']['S'], 2)} fs; error estándar de {f1(RG['I1']['EE'], 2)}, {f1(RG['I2']['EE'], 2)} y {f1(RG['I3']['EE'], 2)} fs). La razón frente a la hoja de fábrica
+(ȳ/τ<sub>0</sub>) es {f1(RG['I1']['razon'], 2)}, {f1(RG['I2']['razon'], 2)} y {f1(RG['I3']['razon'], 2)}.""")
     D.sec(2, "3.3", "Verificación de los supuestos")
+    D.p("""Los supuestos de la prueba t se refieren al error del modelo de la sección 1.7.2, y por eso se verifican sobre los residuos:
+e<sub>kj</sub> = y<sub>kj</sub> − ȳ<sub>k</sub>, cada ancho menos la media de su corriente. Para cada supuesto se presenta una prueba gráfica y una analítica.
+Como cada corriente tiene su propia prueba t y su propia S<sub>k</sub>, los residuos se examinan por corriente.""")
     D.sec(3, "3.3.1", "Independencia")
-    D.p(f"""Las réplicas se tomaron una tras otra, en el orden de los libros. La gráfica de τ<sub>p</sub> contra el orden no muestra tendencia
-ni rachas dentro de ninguna sesión; el estadístico de Durbin-Watson de los residuos (τ<sub>p</sub> menos la media de su corriente) es
-{f1(R['I1']['DW'], 2)}, {f1(R['I2']['DW'], 2)} y {f1(R['I3']['DW'], 2)} por corriente y {f1(glob['DW_global'], 2)} en conjunto, valores entre {f1(dw_lo, 2)} y {f1(dw_hi, 2)}, cercanos a 2, que no indican
+    D.p(f"""Las réplicas se tomaron una tras otra, en el orden de los libros. La gráfica de los residuos contra el orden de medición no muestra tendencia
+ni rachas dentro de ninguna sesión: los residuos se reparten a los dos lados de cero sin un patrón. El estadístico de Durbin-Watson de los residuos es
+{f1(R['I1']['DW'], 2)}, {f1(R['I2']['DW'], 2)} y {f1(R['I3']['DW'], 2)} a 5, 6 y 7 A, valores cercanos a 2, que no indican
 autocorrelación de primer orden. Como el orden de las corrientes no se sorteó (una por día), la independencia entre niveles descansa en el
 supuesto de que no hubo deriva entre sesiones; dentro de cada sesión la hora no muestra efecto.""")
-    D.fig(F.fig_orden(dias, R), "τ<sub>p</sub> contra el orden de medición dentro de cada sesión (línea discontinua: media de la corriente).", "Los autores.")
-    D.fig(F.fig_residuos(glob), "Residuos (τ<sub>p</sub> − media de su corriente) en el orden cronológico de las 27 trazas.", "Los autores.")
+    D.fig(F.fig_orden(dias, R), "Residuos contra el orden de medición dentro de cada sesión (ajuste sech²; la línea discontinua marca el cero).", "Los autores.")
     D.sec(3, "3.3.2", "Normalidad")
-    D.p(f"""La tabla y la gráfica de probabilidad normal resumen las pruebas por corriente. A 6 A y a 7 A no hay evidencia contra la normalidad
-(Shapiro-Wilk P = {f1(R['I2']['shapiro_P'], 3)} y {f1(R['I3']['shapiro_P'], 3)}). A 5 A la prueba da P = {f1(R['I1']['shapiro_P'], 3)}: los nueve valores están en un rango de 5 fs, con dos réplicas
-en 216 fs y el resto entre 211 y 214, lo que con n = 9 basta para apartar la prueba; en la gráfica los puntos siguen la recta sin colas
-largas y, con una dispersión de 2 fs frente a una diferencia de 106 fs, la decisión no depende de ese supuesto. Como a 5 A la normalidad es
-dudosa, en las tres corrientes se reporta la t y se añade, como respaldo, la prueba de Wilcoxon.""")
-    D.tab("Pruebas de normalidad e independencia de τ<sub>p</sub> por corriente (ajuste sech²)",
-          ["Nivel", "n", "Shapiro-Wilk W", "Valor P", "Anderson-Darling A²", "Valor P aprox.", "Durbin-Watson", "Conclusión"],
-          [[NOM["I1"], "9", f1(R["I1"]["shapiro_W"], 3), f1(R["I1"]["shapiro_P"], 3), f1(R["I1"]["AD_A2"], 3), f1(R["I1"]["AD_P"], 3), f1(R["I1"]["DW"], 2), "Normalidad dudosa por el agrupamiento en 216 fs; sin efecto en la decisión"],
-           [NOM["I2"], "9", f1(R["I2"]["shapiro_W"], 3), f1(R["I2"]["shapiro_P"], 3), f1(R["I2"]["AD_A2"], 3), f1(R["I2"]["AD_P"], 3), f1(R["I2"]["DW"], 2), "Se cumplen"],
-           [NOM["I3"], "9", f1(R["I3"]["shapiro_W"], 3), f1(R["I3"]["shapiro_P"], 3), f1(R["I3"]["AD_A2"], 3), f1(R["I3"]["AD_P"], 3), f1(R["I3"]["DW"], 2), "Se cumplen"]],
+    D.p(f"""La gráfica de probabilidad normal de los residuos y la tabla resumen las pruebas por corriente. A 6 A y a 7 A los residuos siguen la recta y no hay
+evidencia contra la normalidad (Shapiro-Wilk P = {f1(R['I2']['shapiro_P'], 3)} y {f1(R['I3']['shapiro_P'], 3)}). A 5 A la prueba da P = {f1(R['I1']['shapiro_P'], 3)}, menor que 0,05:
+dos de los nueve residuos valen cerca de +3 fs (las réplicas de 216 fs) y los otros siete quedan entre −1,8 y +0,4 fs, lo que con n = 9 basta para apartar la prueba.
+La normalidad de los residuos es entonces dudosa a 5 A y se cumple a 6 y 7 A.""")
+    D.fig(F.fig_normal(R), "Gráficas de probabilidad normal de los residuos por corriente (ajuste sech²).", "Los autores.")
+    D.tab("Pruebas de normalidad e independencia de los residuos por corriente (ajuste sech²)",
+          ["Nivel", "Shapiro-Wilk W", "Valor P", "Anderson-Darling A²", "Valor P aprox.", "Durbin-Watson", "Conclusión"],
+          [[NOM["I1"], f1(R["I1"]["shapiro_W"], 3), f1(R["I1"]["shapiro_P"], 3), f1(R["I1"]["AD_A2"], 3), f1(R["I1"]["AD_P"], 3), f1(R["I1"]["DW"], 2), "Normalidad dudosa (P < 0,05); respaldo con Wilcoxon"],
+           [NOM["I2"], f1(R["I2"]["shapiro_W"], 3), f1(R["I2"]["shapiro_P"], 3), f1(R["I2"]["AD_A2"], 3), f1(R["I2"]["AD_P"], 3), f1(R["I2"]["DW"], 2), "Se cumplen"],
+           [NOM["I3"], f1(R["I3"]["shapiro_W"], 3), f1(R["I3"]["shapiro_P"], 3), f1(R["I3"]["AD_A2"], 3), f1(R["I3"]["AD_P"], 3), f1(R["I3"]["DW"], 2), "Se cumplen"]],
           first_left=False)
-    assert [c for c in R if RG[c]["shapiro_P"] < 0.05] == ["I1"]
-    D.tab("Pruebas de normalidad e independencia de τ<sub>p</sub> por corriente (ajuste gaussiano)",
-          ["Nivel", "n", "Shapiro-Wilk W", "Valor P", "Anderson-Darling A²", "Valor P aprox.", "Durbin-Watson", "Conclusión"],
-          [[NOM[c], "9", f1(RG[c]["shapiro_W"], 3), f1(RG[c]["shapiro_P"], 3), f1(RG[c]["AD_A2"], 3), f1(RG[c]["AD_P"], 3), f1(RG[c]["DW"], 2),
-            "Normalidad dudosa (P < 0,05), igual que con sech²; sin efecto en la decisión" if RG[c]["shapiro_P"] < 0.05 else "Se cumplen"] for c in R],
+    assert [c for c in R if RG[c]["shapiro_P"] < 0.05] == ["I1"] and [c for c in R if R[c]["shapiro_P"] < 0.05] == ["I1"]
+    D.tab("Pruebas de normalidad e independencia de los residuos por corriente (ajuste gaussiano)",
+          ["Nivel", "Shapiro-Wilk W", "Valor P", "Anderson-Darling A²", "Valor P aprox.", "Durbin-Watson", "Conclusión"],
+          [[NOM[c], f1(RG[c]["shapiro_W"], 3), f1(RG[c]["shapiro_P"], 3), f1(RG[c]["AD_A2"], 3), f1(RG[c]["AD_P"], 3), f1(RG[c]["DW"], 2),
+            "Normalidad dudosa (P < 0,05); respaldo con Wilcoxon" if RG[c]["shapiro_P"] < 0.05 else "Se cumplen"] for c in R],
           first_left=False)
-    D.p(f"""Con el ajuste gaussiano la prueba de Shapiro-Wilk da P = {f1(RG['I1']['shapiro_P'], 3)}, {f1(RG['I2']['shapiro_P'], 3)} y {f1(RG['I3']['shapiro_P'], 3)} a 5, 6 y 7 A. Comparando cada P con 0,05, a 6 A y a 7 A no hay
-evidencia contra la normalidad; a 5 A P < 0,05 y la normalidad es dudosa, igual que con sech², y se aplica el mismo respaldo con la prueba de Wilcoxon. Los estadísticos de Durbin-Watson ({f1(RG['I1']['DW'], 2)}, {f1(RG['I2']['DW'], 2)} y {f1(RG['I3']['DW'], 2)}) tampoco indican autocorrelación de primer orden.""")
-    D.fig(F.fig_normal(R), "Gráficas de probabilidad normal de τ<sub>p</sub> por corriente (ajuste sech²).", "Los autores.")
+    D.p(f"""Con el ajuste gaussiano el resultado es el mismo: Shapiro-Wilk da P = {f1(RG['I1']['shapiro_P'], 3)}, {f1(RG['I2']['shapiro_P'], 3)} y {f1(RG['I3']['shapiro_P'], 3)} a 5, 6 y 7 A
+(normalidad dudosa a 5 A, sin objeción a 6 y 7 A), y los estadísticos de Durbin-Watson ({f1(RG['I1']['DW'], 2)}, {f1(RG['I2']['DW'], 2)} y {f1(RG['I3']['DW'], 2)}) tampoco indican autocorrelación de primer orden.""",
+        f"""Como a 5 A la normalidad es dudosa, la prueba t se respalda con la prueba de Wilcoxon de rangos con signo, que no supone normalidad. En las tres corrientes y con las
+dos formas, las nueve diferencias frente a τ<sub>0</sub> son positivas: el estadístico es W = 0 y el valor P es {f1(p_wil_max, 4)}, el menor posible con n = 9. La prueba de Wilcoxon
+rechaza H<sub>0</sub> en los tres niveles, igual que la prueba t de la sección siguiente; la duda sobre la normalidad a 5 A no cambia la decisión.""")
     D.sec(2, "3.4", "Prueba t de una muestra por corriente")
     D.p("""La prueba de la sección 2.3 se aplica a cada una de las dos formas de ajuste. El sech² es la forma de referencia para la decisión, porque es la
-que usa el fabricante (factor 0,65); el gaussiano se reporta completo al lado, con la misma prueba y con dos valores de referencia (sección 3.4.2).""")
+que usa el fabricante (factor 0,65); el gaussiano se reporta completo al lado, con la misma prueba y los mismos valores de referencia (sección 3.4.2).""")
     D.sec(3, "3.4.1", "Ajuste sech²")
-    D.p("""Salida literal de la prueba, en el formato de Minitab (<i>One-Sample T</i>), para el ajuste sech². En las tres corrientes
+    D.p("""Salida de la prueba, calculada en Python con la función <i>ttest_1samp</i> de scipy.stats, para el ajuste sech². En las tres corrientes
 |t<sub>0</sub>| supera por mucho el valor crítico y el valor P es menor que 10<sup>−6</sup>: se rechaza H<sub>0</sub>. El IC del 95 % de la
 diferencia μ − τ<sub>0</sub> queda completamente por fuera de la banda de ±10 fs en las tres: la decisión es “desviación” en los tres niveles.""")
     for c in ("I1", "I2", "I3"):
         p = R[c]
-        D.add(f"""<div class="mono">One-Sample T: τp (sech²) · {CUR[c]} · {dias[c]['fecha']}
-Test of μ = {p['tau0']:.0f} vs ≠ {p['tau0']:.0f}
-Variable   N     Mean    StDev  SE Mean        95% CI             T        P
-τp (fs)    {p['n']}  {p['media']:7.2f}  {p['S']:7.2f}  {p['EE']:7.3f}  ({p['IC'][0]:7.2f}, {p['IC'][1]:7.2f})  {p['t0']:7.2f}  {p['P']:.1e}
-Diferencia ȳ − τ0 = {p['dif']:.2f} fs;  IC 95 % de μ − τ0: ({p['IC'][0] - p['tau0']:.2f}, {p['IC'][1] - p['tau0']:.2f}) fs;  t crítico t(0,025; {p['gl']}) = {p['t_crit']:.3f}</div>""")
-    D.tab("Prueba t de una muestra por corriente (ajuste sech², α = 0,05, dos colas) y decisión frente a la banda de ±10 fs",
-          ["Nivel", "H<sub>0</sub>", "ȳ (fs)", "S (fs)", "t<sub>0</sub>", "g.l.", "t crítico", "Valor P", "IC 95 % de μ − τ<sub>0</sub> (fs)", "¿Rechaza H<sub>0</sub>?", "Decisión"],
-          [[NOM[c], f"μ = {R[c]['tau0']:.0f}", f1(R[c]["media"], 2), f1(R[c]["S"], 2), f1(R[c]["t0"], 2), "8", f1(tcrit, 3), "< 0,0001",
-            f"+{f1(R[c]['IC'][0] - R[c]['tau0'])} a +{f1(R[c]['IC'][1] - R[c]['tau0'])}", "Sí", "Desviación"] for c in R], first_left=False, cls="nw")
+        D.add(f"""<div class="mono">Prueba t de una muestra (scipy.stats.ttest_1samp) · τp (sech²) · {CUR[c]} · {dias[c]['fecha']}
+H0: μ = {p['tau0']:.0f} fs    HA: μ ≠ {p['tau0']:.0f} fs    α = 0,05
+n = {p['n']}    media = {p['media']:.2f}    S = {p['S']:.2f}    error estándar = {p['EE']:.3f}
+t0 = {p['t0']:.2f}    g.l. = {p['gl']}    t crítico = {p['t_crit']:.3f}    valor P = {p['P']:.1e}
+IC 95 % de μ: ({p['IC'][0]:.2f}, {p['IC'][1]:.2f}) fs    IC 95 % de μ − τ0: ({p['IC'][0] - p['tau0']:.2f}, {p['IC'][1] - p['tau0']:.2f}) fs</div>""")
+    D.tab(f"Prueba t de una muestra por corriente (ajuste sech², α = 0,05, dos colas, 8 g.l., t crítico {f1(tcrit, 3)}) y decisión frente a la banda de ±10 fs",
+          ["Nivel", "H<sub>0</sub>", "ȳ (fs)", "S (fs)", "t<sub>0</sub>", "Valor P", "IC 95 % de μ − τ<sub>0</sub> (fs)", "Decisión"],
+          [[NOM[c], f"μ = {R[c]['tau0']:.0f}", f1(R[c]["media"], 2), f1(R[c]["S"], 2), f1(R[c]["t0"], 2), "< 0,0001",
+            f"+{f1(R[c]['IC'][0] - R[c]['tau0'])} a +{f1(R[c]['IC'][1] - R[c]['tau0'])}", "Desviación"] for c in R], first_left=False, cls="nw")
     D.sec(3, "3.4.2", "Ajuste gaussiano")
-    D.p("""Con el ajuste gaussiano se aplica la misma prueba (α = 0,05, dos colas, 8 g.l.) frente a dos valores de referencia, y se reportan los dos.""")
-    D.p("""(a) <b>Hoja tal cual</b>: τ<sub>0</sub> = 107, 76 y 54 fs. Es la H<sub>0</sub> del diseño y la comparación literal: lo que mide el autocorrelador con la
-forma gaussiana frente al número de la hoja de fábrica.""")
-    D.p("""(b) <b>Hoja reinterpretada con la misma forma</b>. La hoja de fábrica obtuvo su valor aplicando el factor 0,65 (sech²) a la traza de autocorrelación; la
-misma traza de fábrica, leída como gaussiana, da un ancho de pulso mayor en la razón entre los factores de deconvolución:""")
-    D.eq(r"\tau_{0,G} = \tau_0\,\frac{0{,}7071}{0{,}65}")
-    D.p(f"""es decir, {f1(RGb['I1']['tau0'], 1)}, {f1(RGb['I2']['tau0'], 1)} y {f1(RGb['I3']['tau0'], 1)} fs a 5, 6 y 7 A (calculado con los valores completos de los factores). La referencia (b) es la comparación
-coherente en forma, porque compara una gaussiana con una gaussiana a partir de la misma traza; la (a) es la literal del diseño, porque su H<sub>0</sub> es el valor
-de la hoja. Se reportan las dos y se muestra que la decisión no depende de la elección.""")
+    D.p("""Con el ajuste gaussiano se aplica la misma prueba (α = 0,05, dos colas, 8 g.l.) frente a los mismos valores de la hoja de fábrica,
+τ<sub>0</sub> = 107, 76 y 54 fs. Los datos del fabricante son el patrón fijo de la comparación; lo que cambia es la forma con la que se leen las trazas medidas.""")
     for c in ("I1", "I2", "I3"):
-        for etq, tau0, p in (("(a) hoja tal cual", R[c]["tau0"], RG[c]), ("(b) hoja reinterpretada, τ0,G", RGb[c]["tau0"], RGb[c])):
-            icg = RG[c]["IC"]
-            D.add(f"""<div class="mono">One-Sample T: τp (gaussiano) · {CUR[c]} · {dias[c]['fecha']} · referencia {etq}
-Test of μ = {tau0:.1f} vs ≠ {tau0:.1f}
-Variable   N     Mean    StDev  SE Mean        95% CI             T        P
-τp (fs)    {RG[c]['n']}  {RG[c]['media']:7.2f}  {RG[c]['S']:7.2f}  {RG[c]['EE']:7.3f}  ({icg[0]:7.2f}, {icg[1]:7.2f})  {p['t0']:7.2f}  {p['P']:.1e}
-Diferencia ȳ − referencia = {p['dif']:.2f} fs;  IC 95 % de μ − referencia: ({icg[0] - tau0:.2f}, {icg[1] - tau0:.2f}) fs;  t crítico t(0,025; {p['gl']}) = {p['t_crit']:.3f}</div>""")
+        p = RG[c]
+        D.add(f"""<div class="mono">Prueba t de una muestra (scipy.stats.ttest_1samp) · τp (gaussiano) · {CUR[c]} · {dias[c]['fecha']}
+H0: μ = {p['tau0']:.0f} fs    HA: μ ≠ {p['tau0']:.0f} fs    α = 0,05
+n = {p['n']}    media = {p['media']:.2f}    S = {p['S']:.2f}    error estándar = {p['EE']:.3f}
+t0 = {p['t0']:.2f}    g.l. = {p['gl']}    t crítico = {p['t_crit']:.3f}    valor P = {p['P']:.1e}
+IC 95 % de μ: ({p['IC'][0]:.2f}, {p['IC'][1]:.2f}) fs    IC 95 % de μ − τ0: ({p['IC'][0] - p['tau0']:.2f}, {p['IC'][1] - p['tau0']:.2f}) fs</div>""")
     filas = []
     for c in R:
-        for etq, tau0, p in (("(a) hoja", R[c]["tau0"], RG[c]), ("(b) τ<sub>0,G</sub>", RGb[c]["tau0"], RGb[c])):
-            lo, hi = RG[c]["IC"][0] - tau0, RG[c]["IC"][1] - tau0
-            filas.append([NOM[c], etq, f"μ = {f1(tau0, 1)}", f1(RG[c]["media"], 2), f1(RG[c]["S"], 2), f1(p["t0"], 2), "8", f1(tcrit, 3), pv(p["P"]),
-                          f"{signo(lo)} a {signo(hi)}", "Sí" if p["P"] < 0.05 else "No", decide(lo, hi)])
-    D.tab("Prueba t de una muestra por corriente (ajuste gaussiano, α = 0,05, dos colas) frente a la hoja tal cual (a) y a la hoja reinterpretada (b), y decisión frente a la banda de ±10 fs",
-          ["Nivel", "Referencia", "H<sub>0</sub>", "ȳ (fs)", "S (fs)", "t<sub>0</sub>", "g.l.", "t crítico", "Valor P", "IC 95 % de la diferencia (fs)", "¿Rechaza H<sub>0</sub>?", "Decisión"],
-          filas, first_left=False)
+        lo, hi = RG[c]["IC"][0] - RG[c]["tau0"], RG[c]["IC"][1] - RG[c]["tau0"]
+        assert RG[c]["P"] < 1e-4 and decide(lo, hi) == "Desviación"
+        filas.append([NOM[c], f"μ = {RG[c]['tau0']:.0f}", f1(RG[c]["media"], 2), f1(RG[c]["S"], 2), f1(RG[c]["t0"], 2), pv(RG[c]["P"]),
+                      f"{signo(lo)} a {signo(hi)}", decide(lo, hi)])
+    D.tab(f"Prueba t de una muestra por corriente (ajuste gaussiano, α = 0,05, dos colas, 8 g.l., t crítico {f1(tcrit, 3)}) y decisión frente a la banda de ±10 fs",
+          ["Nivel", "H<sub>0</sub>", "ȳ (fs)", "S (fs)", "t<sub>0</sub>", "Valor P", "IC 95 % de μ − τ<sub>0</sub> (fs)", "Decisión"],
+          filas, first_left=False, cls="nw")
     D.sec(3, "3.4.3", "Comparación de las dos formas")
-    dec = lambda c: sorted({decide(R[c]["IC"][0] - R[c]["tau0"], R[c]["IC"][1] - R[c]["tau0"]),
-                            decide(RG[c]["IC"][0] - R[c]["tau0"], RG[c]["IC"][1] - R[c]["tau0"]),
-                            decide(RG[c]["IC"][0] - RGb[c]["tau0"], RG[c]["IC"][1] - RGb[c]["tau0"])})
-    D.tab("Comparación del ajuste sech² y del ajuste gaussiano: media, diferencia frente a su referencia, razón y decisión",
-          ["Nivel", "ȳ sech² (fs)", "ȳ gauss. (fs)", "ȳ − τ<sub>0</sub> sech² (fs)", "ȳ − τ<sub>0</sub> gauss. (a) (fs)", "ȳ − τ<sub>0,G</sub> gauss. (b) (fs)",
-           "ȳ/τ<sub>0</sub> sech²", "ȳ/τ<sub>0</sub> gauss. (a)", "ȳ/τ<sub>0,G</sub> gauss. (b)", "Decisión"],
-          [[NOM[c], f1(R[c]["media"], 2), f1(RG[c]["media"], 2), f1(R[c]["dif"]), f1(RG[c]["dif"]), f1(RGb[c]["dif"]),
-            f1(R[c]["razon"], 2), f1(RG[c]["razon"], 2), f1(RGb[c]["razon"], 2), " / ".join(dec(c))] for c in R], first_left=False)
-    assert all(dec(c) == ["Desviación"] for c in R)
-    D.p(f"""La decisión es la misma con las dos formas y con las dos referencias: desviación en los tres niveles. El estadístico t<sub>0</sub> va de {f1(min(t0_todos), 1)} a {f1(max(t0_todos), 1)}
-entre las nueve comparaciones (sech²: {f1(min(R[c]['t0'] for c in R), 1)} a {f1(max(R[c]['t0'] for c in R), 1)}; gaussiano frente a la hoja tal cual: {f1(min(RG[c]['t0'] for c in R), 1)} a {f1(max(RG[c]['t0'] for c in R), 1)};
-gaussiano frente a la hoja reinterpretada: {f1(min(RGb[c]['t0'] for c in R), 1)} a {f1(max(RGb[c]['t0'] for c in R), 1)}), siempre muy por encima del valor crítico de {f1(tcrit, 3)}, y la razón entre lo medido y la referencia va de
-{f1(min(razon_todas), 2)} a {f1(max(razon_todas), 2)}. La forma cambia la media, pero no la conclusión.""")
-    D.sec(2, "3.5", "Análisis de sensibilidad")
-    D.p(f"""La conclusión tampoco depende del estimador: con el FWHM interpolado × 0,65 (el cálculo del libro de Excel) las medias
-cambian entre +{f1(min(sesgo_f), 0)} % y +{f1(max(sesgo_f), 0)} % frente al ajuste sech², t<sub>0</sub> sigue siendo mayor que
-{f1(int(t0_min // 10) * 10, 0)} y el IC sigue por fuera de ±10 fs en las tres corrientes (el ajuste gaussiano se analizó completo en la sección 3.4.2). La prueba de Wilcoxon de rangos con signo, que no exige
-normalidad, rechaza H<sub>0</sub> en las tres corrientes con el ajuste sech², con el gaussiano frente a la hoja tal cual y con el gaussiano frente a la hoja reinterpretada
-(las nueve diferencias tienen el mismo signo en todos los casos; P = {f1(p_wil_max, 4)}, el menor valor posible con n = 9).""")
-    D.tab("Sensibilidad de la prueba al estimador y a la normalidad",
-          ["Análisis", "Nivel", "n", "ȳ (fs)", "S (fs)", "t<sub>0</sub>", "Valor P", "IC 95 % de μ − τ<sub>0</sub> (fs)"],
-          [["FWHM × 0,65 (Excel)", NOM[c], "9", f1(RF[c]["media"], 2), f1(RF[c]["S"], 2), f1(RF[c]["t0"], 2), sci(RF[c]["P"]), f"+{f1(RF[c]['IC'][0] - RF[c]['tau0'])} a +{f1(RF[c]['IC'][1] - RF[c]['tau0'])}"] for c in R] +
-          [["Wilcoxon (sech²)", NOM[c], "9", f1(R[c]["media"], 2), "—", f"W = {wil[c].statistic:.0f}", f1(wil[c].pvalue, 4), "—"] for c in R] +
-          [["Wilcoxon (gauss., (a) hoja)", NOM[c], "9", f1(RG[c]["media"], 2), "—", f"W = {wilGa[c].statistic:.0f}", f1(wilGa[c].pvalue, 4), "—"] for c in R] +
-          [["Wilcoxon (gauss., (b) τ<sub>0,G</sub>)", NOM[c], "9", f1(RG[c]["media"], 2), "—", f"W = {wilGb[c].statistic:.0f}", f1(wilGb[c].pvalue, 4), "—"] for c in R], cls="nw")
-    D.sec(2, "3.6", "Potencia alcanzada y diferencia detectable")
-    D.p(f"""Con n = 9 y la S observada, la potencia de la prueba para una diferencia de 10 fs es {f1(pot['I1'], 3)} a 5 A, {f1(pot['I2'], 3)} a 6 A
-y {f1(pot['I3'], 3)} a 7 A; las diferencias detectables con potencia 0,90 son {f1(R['I1']['delta_det'])}, {f1(R['I2']['delta_det'])} y {f1(R['I3']['delta_det'])} fs. En las
-tres corrientes la precisión lograda supera con mucho la planeada (σ previa de 7,13 fs) y las diferencias observadas ({f1(R['I1']['dif'])}, {f1(R['I2']['dif'])} y
-{f1(R['I3']['dif'])} fs) están muy por encima de 10 fs. Con el ajuste gaussiano las diferencias detectables son {f1(RG['I1']['delta_det'])}, {f1(RG['I2']['delta_det'])} y {f1(RG['I3']['delta_det'])} fs.""")
+    D.tab("Comparación del ajuste sech² y del ajuste gaussiano frente a la hoja de fábrica",
+          ["Nivel", "ȳ sech² (fs)", "ȳ gauss. (fs)", "ȳ − τ<sub>0</sub> sech² (fs)", "ȳ − τ<sub>0</sub> gauss. (fs)", "R² medio sech²", "R² medio gauss."],
+          [[NOM[c], f1(R[c]["media"], 2), f1(RG[c]["media"], 2), f1(R[c]["dif"]), f1(RG[c]["dif"]),
+            f1(r2m["fit_sech"][c], 4), f1(r2m["fit_gauss"][c], 4)] for c in R], first_left=False)
+    assert all(R[c]["dif"] < RG[c]["dif"] for c in R)
+    assert r2m["fit_sech"]["I1"] > r2m["fit_gauss"]["I1"] and r2m["fit_sech"]["I2"] > r2m["fit_gauss"]["I2"] and r2m["fit_sech"]["I3"] < r2m["fit_gauss"]["I3"]
+    D.p(f"""La decisión es la misma con las dos formas: desviación en los tres niveles. El estadístico t<sub>0</sub> va de {f1(min(t0_todos), 1)} a {f1(max(t0_todos), 1)}
+entre las seis comparaciones (sech²: {f1(min(R[c]['t0'] for c in R), 1)} a {f1(max(R[c]['t0'] for c in R), 1)}; gaussiano: {f1(min(RG[c]['t0'] for c in R), 1)} a {f1(max(RG[c]['t0'] for c in R), 1)}),
+siempre muy por encima del valor crítico de {f1(tcrit, 3)}, y la razón entre lo medido y la hoja de fábrica va de
+{f1(min(razon_todas), 2)} a {f1(max(razon_todas), 2)}. La forma cambia la media, pero no la conclusión.""",
+        f"""De las dos formas, la sech² es la que queda más cerca de la hoja de fábrica: sus diferencias ({f1(R['I1']['dif'])}, {f1(R['I2']['dif'])} y {f1(R['I3']['dif'])} fs) son menores que las del
+ajuste gaussiano ({f1(RG['I1']['dif'])}, {f1(RG['I2']['dif'])} y {f1(RG['I3']['dif'])} fs) en las tres corrientes. Por calidad de ajuste las dos describen las trazas casi igual de bien:
+el R² medio es algo mayor con sech² a 5 y 6 A y con la gaussiana a 7 A, de modo que las trazas por sí solas no permiten preferir una forma.""")
+    D.sec(2, "3.5", "Potencia alcanzada y diferencia mínima detectable")
+    D.p(f"""La potencia es la probabilidad de que la prueba rechace H<sub>0</sub> cuando la media verdadera difiere del patrón en δ; depende de n, de α y de
+d = δ/σ (sección 1.7.3). Con δ = 10 fs y la desviación estándar medida en el piloto (S = {f1(S_pil, 2)} fs), d = {f1(10 / S_pil, 2)} y con n = 9 la potencia es {f1(pot_pil, 4)}:
+prácticamente 100 %. Con la σ conservadora que se usó para fijar n ({f1(pil['sigma'], 2)} fs, sección 2.4) es {f1(pot_cons, 3)}, y con la S observada en la medición definitiva
+({f1(R['I1']['S'], 2)}, {f1(R['I2']['S'], 2)} y {f1(R['I3']['S'], 2)} fs) es {f1(pot['I1'], 3)} en las tres corrientes. La razón es que la diferencia que importa detectar es varias veces la
+desviación estándar (d entre {f1(10 / pil['sigma'], 1)} y {f1(10 / S_lo, 1)}) y hay nueve réplicas. Una potencia de prácticamente 100 % significa que, si el ancho verdadero difiriera del de
+fábrica en 10 fs, la prueba lo detectaría casi con certeza: el riesgo β de dar por conforme un nivel con esa diferencia es despreciable.""",
+        f"""Para que la potencia fuera de solo 0,90 las condiciones tendrían que ser más exigentes. Con n = 9 y α = 0,05, la potencia vale 0,90 cuando
+d = δ/S = {f1(d90, 2)}. Con δ = 10 fs eso ocurriría si la desviación estándar fuera de {f1(10 / d90, 1)} fs, unas cuatro veces la observada. Con la S observada ocurre cuando la
+diferencia verdadera es de solo δ = {f1(d90, 2)} × S: esa es la diferencia mínima detectable, la menor diferencia verdadera que la prueba detectaría con probabilidad 0,90.
+No es una diferencia observada; sale de la curva de potencia y depende solo de n, de α y de S. La tabla siguiente la da para las dos formas.""")
+    assert all(abs(R[c]["delta_det"] - d90 * R[c]["S"]) < 0.02 and abs(RG[c]["delta_det"] - d90 * RG[c]["S"]) < 0.02 for c in R)
+    assert all(pot[c] > 0.9995 for c in R)
+    D.tab("Diferencia mínima detectable con potencia 0,90 (n = 9, α = 0,05, dos colas)",
+          ["Nivel", "S sech² (fs)", "δ detectable sech² (fs)", "S gauss. (fs)", "δ detectable gauss. (fs)", "Diferencia observada sech² (fs)"],
+          [[NOM[c], f1(R[c]["S"], 2), f1(R[c]["delta_det"], 1), f1(RG[c]["S"], 2), f1(RG[c]["delta_det"], 1), f1(R[c]["dif"], 1)] for c in R], first_left=False)
+    D.p(f"""El experimento habría detectado diferencias de {f1(dd_lo, 1)} a {f1(dd_hi, 1)} fs con el ajuste sech² y de {f1(dd_g_lo, 1)} a {f1(dd_g_hi, 1)} fs con el gaussiano; las diferencias
+observadas ({f1(R['I1']['dif'])}, {f1(R['I2']['dif'])} y {f1(R['I3']['dif'])} fs con sech²) están muy por encima de ese umbral y de la banda de ±10 fs. La figura muestra la curva de
+potencia con la S de cada corriente y con la σ del protocolo.""")
     D.fig(F.fig_oc(R), "Potencia de la prueba t de una muestra contra la diferencia verdadera, con n = 9 y la S observada en cada corriente.", "Los autores.")
-    D.sec(2, "3.7", "Diagnóstico entre corrientes")
-    an = res_all["fit_sech"]["anova"]
-    D.p(f"""Como diagnóstico descriptivo, la ANOVA de un factor confirma lo evidente, que las medias de τ<sub>p</sub> difieren entre
-corrientes (F<sub>0</sub> = {f1(an['F'], 1)} con 2 y 24 g.l., P < 0,0001), y las pruebas de homogeneidad de varianzas no rechazan la igualdad:
-Levene (robusta, con la mediana) P = {f1(res_all['fit_sech']['levene'][1], 3)} y Bartlett P = {f1(res_all['fit_sech']['bartlett'][1], 3)}. Lo relevante para la verificación es la razón entre lo medido y lo esperado: {f1(R['I1']['razon'], 2)}, {f1(R['I2']['razon'], 2)} y
-{f1(R['I3']['razon'], 2)}, cercana a 2 en las dos corrientes bajas y claramente mayor en la alta.""")
-    D.tab("ANOVA de un factor de τ<sub>p</sub> por corriente (ajuste sech²; diagnóstico descriptivo)",
-          ["SV", "SS", "DF", "MS", "F<sub>0</sub>", "P-Value"],
-          [["Corriente", f1(an["SSB"], 1), "2", f1(an["SSB"] / 2, 1), f1(an["F"], 2), "< 0,0001"], ["Error", f1(an["SSW"], 1), "24", f1(an["SSW"] / 24, 2), "", ""],
-           ["Total", f1(an["SSB"] + an["SSW"], 1), "26", "", "", ""]], tot=(2,))
-    D.sec(2, "3.8", "Comparación con el piloto")
-    D.p(f"""El piloto del 24 de octubre, con el mismo montaje, dio {f1(pilc['I1']['media'])} fs a 5 A (n = 5, S = {f1(pilc['I1']['S'], 2)}), {f1(pilc['I2']['media'])} fs a 6 A
-(n = 1) y {f1(pilc['I3']['media'])} fs a 7 A (n = 2). A 7 A el valor definitivo ({f1(R['I3']['media'])} fs) coincide con el piloto dentro de {math.ceil(dpi['I3'])} fs, y a 6 A dentro de
-{math.ceil(dpi['I2'])} fs. A 5 A, en cambio, la medición definitiva dio {f1(R['I1']['media'])} fs, {f1(R['I1']['media'] - pilc['I1']['media'])} fs más que el piloto; la diferencia entre las dos
-sesiones es significativa (prueba t de Welch: t = {f1(welch.statistic, 2)}, {f1(dfw, 1)} g.l., P = {f1(welch.pvalue, 4)}) y es varias veces mayor que la S dentro de cada
-sesión. Es decir, entre un día y otro el ancho medido a 5 A cambió más de lo que cambia entre réplicas del mismo día, justo el tipo de
-variación que el plan ejecutado no puede separar del efecto de la corriente.""")
-    D.fig(F.fig_piloto(R, pilc), "τ<sub>p</sub> por traza en el piloto (24 oct) y en la medición definitiva, con el valor de fábrica.", "Los autores.")
 
     # ============================================================== discusión
     D.sec(1, "4.", "Discusión", cap=True)
@@ -820,24 +811,21 @@ variación que el plan ejecutado no puede separar del efecto de la corriente."""
 medido es distinta del valor de fábrica, con t<sub>0</sub> entre {f1(min(R[c]['t0'] for c in R), 0)} y {f1(max(R[c]['t0'] for c in R), 0)} frente a un valor crítico de
 {f1(tcrit, 2)}, y los intervalos de confianza de la diferencia empiezan en +{f1(ic_lo)} fs, {veces_banda} veces por encima de la banda de
 ±10 fs que se fijó como diferencia que importa. La precisión lograda es tal que la prueba habría detectado diferencias de {f1(dd_lo, 1)} a {f1(dd_hi, 1)} fs; la
-diferencia real es de {f1(dif_lo, 0)} a {f1(dif_hi, 0)} fs. Ningún supuesto en duda cambia esa lectura: la prueba no paramétrica, el otro estimador y el ajuste gaussiano (frente a las dos referencias de la
-sección 3.4.2) llevan a la misma decisión.""",
+diferencia real es de {f1(dif_lo, 0)} a {f1(dif_hi, 0)} fs. Ningún supuesto en duda cambia esa lectura: la prueba de Wilcoxon (sección 3.3.2) y el ajuste gaussiano (sección 3.4.2) llevan a la misma decisión.""",
         """Lo que la prueba no dice es por qué. La hipótesis H<sub>0</sub>: μ<sub>k</sub> = τ<sub>0,k</sub> compara lo que mide el autocorrelador con lo
 que midió el fabricante; rechazarla significa que el sistema láser más montaje más procedimiento no reproduce el valor de fábrica, no
-que el láser haya cambiado. Separar las dos cosas exige información que el experimento no recogió, y la discusión siguiente ordena las
-explicaciones compatibles con los datos.""")
+que el láser haya cambiado. La discusión siguiente ordena las explicaciones compatibles con los datos.""")
     D.sec(2, "4.2", "La confusión del día con la corriente")
     D.p(f"""El plan ejecutado midió cada corriente en un día distinto. En términos del modelo, la observación es y<sub>kj</sub> = μ<sub>k</sub> +
 β<sub>día(k)</sub> + ε<sub>kj</sub>, y como cada k va con un solo día, μ<sub>k</sub> y β<sub>día(k)</sub> entran sumados: están confundidos. Dos
 consecuencias concretas. Primera, la S<sub>k</sub> de cada corriente ({f1(R['I1']['S'], 2)}, {f1(R['I2']['S'], 2)} y {f1(R['I3']['S'], 2)} fs) es la repetibilidad
-dentro de una sesión, no la reproducibilidad entre sesiones; el error estándar que usa la prueba es por eso optimista. Segunda, el único
-dato que hay sobre la variación entre sesiones, la comparación con el piloto a 5 A, muestra un cambio de {f1(R['I1']['media'] - pilc['I1']['media'])} fs entre
-dos días con el mismo montaje, mayor que δ = 10 fs. Si en el plan balanceado del protocolo cada corriente hubiera tenido réplicas en los
-tres días, esa variación habría entrado en S<sub>k</sub> y el día se habría podido analizar como bloque.""",
-        f"""Aun así, la confusión no amenaza la conclusión principal: para que el día explicara la diferencia frente a fábrica haría falta un
-efecto de sesión de {f1(dif_lo, 0)} a {f1(dif_hi, 0)} fs, entre {f1(dif_lo / d_pil, 1)} y {f1(dif_hi / d_pil, 1)} veces el cambio observado entre el piloto y la sesión definitiva, y en la misma
-dirección los tres días. Sí limita la precisión con que se puede afirmar cuánto vale la diferencia, y obliga a leer las S de la tabla {t_desc}
-como cotas inferiores de la variabilidad del método.""")
+dentro de una sesión: no contiene lo que cambie de un día a otro, y el error estándar que usa la prueba puede ser por eso optimista. Segunda, la
+diferencia ȳ<sub>k</sub> − τ<sub>0,k</sub> incluye el efecto del día. El día podría ser un factor significativo, por ejemplo por cambios en la alimentación eléctrica
+del láser o en el clima del laboratorio (temperatura y humedad), y con este plan su efecto no se puede estimar ni separar del de la corriente. Si en el plan
+balanceado del protocolo cada corriente hubiera tenido réplicas en los tres días, esa variación habría entrado en S<sub>k</sub> y el día se habría podido analizar como bloque.""",
+        f"""Lo que la confusión impide es decir qué parte de cada diferencia corresponde al día. La decisión de la sección 3.4 se mantiene como resultado de la
+comparación tal como se ejecutó: en los tres niveles, medidos en tres días distintos, la diferencia frente a la hoja de fábrica tiene el mismo signo y un tamaño
+parecido ({f1(dif_lo, 0)} a {f1(dif_hi, 0)} fs). Separar el efecto del día exige repetir la medición con el plan balanceado.""")
     D.sec(2, "4.3", "Explicaciones compatibles con los datos")
     D.p(f"""Tres mecanismos, no excluyentes, pueden producir un ancho medido mayor que el de fábrica; los datos permiten decir algo sobre cada uno.
 El dato que más los distingue es que la razón medido/fábrica no es constante: {f1(R['I1']['razon'], 2)}, {f1(R['I2']['razon'], 2)} y {f1(R['I3']['razon'], 2)} a 5, 6 y 7 A. Entre 5 y 7 A
@@ -851,13 +839,12 @@ lo es. La tabla muestra qué pasaría con el factor que mejor encaja a 5 y 6 A, 
 diferencia de {f1(fac1['I2']['media'] - 76)} fs, con IC de +{f1(fac1['I2']['IC'][0] - 76)} a +{f1(fac1['I2']['IC'][1] - 76)} fs, queda dentro de la banda de ±10 fs); a 7 A,
 {f1(fac1['I3']['media'])} fs frente a 54 (se rechaza, P {pv(fac1['I3']['P'])}, con una diferencia de {f1(fac1['I3']['media'] - 54)} fs). Un mismo factor no deja los tres niveles en la
 banda: a 7 A sobran {f1(fac1['I3']['media'] - 54)} fs, justo en el pulso más corto, que es el que más ensancha la dispersión. Como además el retardo τ = 2Δx/c sale
-directamente de la geometría del brazo (sección 1.4.2), descartamos el error de escala como causa principal de la diferencia; verificar el eje
-con un desplazamiento conocido sigue siendo una buena práctica, pero no es la explicación. Una salvedad: el argumento usa el patrón de la
+directamente de la geometría del brazo (sección 1.4.2), descartamos el error de escala como causa principal de la diferencia. Una salvedad: el argumento usa el patrón de la
 tabla 5 de la hoja de fábrica (54 fs a 7 A); con los 70 fs de la tabla 4 de la misma hoja la razón a 7 A sería {f1(R['I3']['media'] / 70, 2)} y el patrón sería
-menos claro, otra razón para aclarar esa discrepancia con Calmar.""")
+menos claro, una razón para aclarar esa discrepancia con Calmar.""")
     D.tab("Prueba del error de escala: resultado si todos los anchos se dividieran entre 2",
-          ["Nivel", "τ<sub>0</sub> (fs)", "ȳ/2 (fs)", "S/2 (fs)", "t<sub>0</sub>", "Valor P", "IC 95 % de μ − τ<sub>0</sub> (fs)", "Decisión"],
-          [[NOM[c], f1(R[c]["tau0"], 0), f1(fac1[c]["media"]), f1(fac1[c]["S"], 2), f1(fac1[c]["t0"], 2), pv(fac1[c]["P"]),
+          ["Nivel", "τ<sub>0</sub> (fs)", "ȳ/2 (fs)", "Valor P", "IC 95 % de μ − τ<sub>0</sub> (fs)", "Decisión"],
+          [[NOM[c], f1(R[c]["tau0"], 0), f1(fac1[c]["media"]), pv(fac1[c]["P"]),
             f"{'+' if fac1[c]['IC'][0] - R[c]['tau0'] > 0 else ''}{f1(fac1[c]['IC'][0] - R[c]['tau0'])} a {'+' if fac1[c]['IC'][1] - R[c]['tau0'] > 0 else ''}{f1(fac1[c]['IC'][1] - R[c]['tau0'])}", "No se rechaza H₀" if fac1[c]["P"] > 0.05 else "Se rechaza H₀"] for c in R],
           "Los autores (cálculo hipotético, no una medición).", first_left=False, cls="nw")
     D.sec(3, "4.3.2", "Dispersión en el camino óptico")
@@ -872,155 +859,129 @@ es una ilustración con la fórmula gaussiana de la sección 1.3 (no es el cálc
     D.fig(F.fig_gdd(R), "Ancho de salida contra ancho de entrada para varios valores de GDD (fórmula gaussiana) y los puntos medidos (τ<sub>0</sub>, ȳ); la recta τ<sub>sal</sub> = 2τ<sub>ent</sub> es la que daría un error de escala uniforme del eje.",
           "Los autores.")
     D.sec(3, "4.3.3", "Cambio real del láser y otras causas")
-    D.p("""El tercer mecanismo es que el láser, nueve años después, entregue pulsos más largos: pérdida de ancho de banda (menos modos en fase),
-chirp por dispersión interna no compensada o deterioro del absorbedor saturable. Sin medir el espectro no se puede separar de los
+    D.p(f"""El tercer mecanismo es que el láser, nueve años después, entregue pulsos más largos: pérdida de ancho de banda (menos modos en fase),
+chirp por dispersión interna no compensada o deterioro del absorbedor saturable. El espectro del láser es lo que permite separarlo de los
 anteriores: un espectro igual al de fábrica (8,5 nm) con un pulso dos veces más largo señalaría chirp (en el láser o en el montaje); un
-espectro más angosto señalaría pérdida de desempeño del láser. Otras causas de sesgo hacia anchos mayores son el desajuste de velocidad
-de grupo en un cristal grueso y el ángulo de cruce de los haces (ensanchamiento geométrico); ambas son fijas y contribuirían a un exceso
+espectro más angosto señalaría pérdida de desempeño del láser. Otras causas de sesgo hacia anchos mayores son el ancho de banda limitado
+de un cristal grueso y el ángulo de cruce de los haces (ensanchamiento geométrico); ambas son fijas y contribuirían a un exceso
 sistemático. También conviene recordar que la discrepancia interna de la hoja de fábrica a 7 A (70 fs en la tabla 4,
-54 fs en la tabla 5) introduce una incertidumbre del patrón de 16 fs en ese nivel, mayor que δ.""")
+54 fs en la tabla 5) introduce una incertidumbre del patrón de 16 fs en ese nivel, mayor que δ. Si los 8,5 nm de la tabla 4 son el ancho a media altura del
+espectro, un pulso sech² no baja de unos {f1(tau_85, 0)} fs (sección 1.1): ese espectro es compatible con los 70 fs de la tabla 4 y no con los 54 fs de la tabla 5.""")
     D.sec(2, "4.4", "Lo que sí establece el experimento sobre la técnica")
     D.p(f"""Independientemente de la causa de la diferencia, el experimento caracteriza la técnica tal como está montada. La repetibilidad
-dentro de una sesión es de 1 a 2 fs (CV ≈ 1 %) con un barrido de solo 22 lecturas y paso de 67 fs, gracias al ajuste de toda la traza; el
-FWHM interpolado tiene una dispersión algo mayor (S de {f1(min(rS), 2)} a {f1(max(rS), 2)} fs) y un sesgo de +{f1(min(sesgo_f), 0)} % a +{f1(max(sesgo_f), 0)} % frente al ajuste. La forma
+dentro de una sesión es de unos 2 fs (S de {f1(S_lo, 2)} a {f1(S_hi, 2)} fs; error estándar de la media de {f1(ee_lo, 2)} a {f1(ee_hi, 2)} fs) con un barrido de solo
+22 lecturas y paso de 67 fs, gracias al ajuste de toda la traza. La forma
 supuesta pesa más que el ruido: el ajuste gaussiano da entre un {f1(min(sesgo_g), 0)} % y un {f1(max(sesgo_g), 0)} % más que el sech², aunque la decisión es la misma con las dos formas (sección 3.4.3). Un control de calidad por traza (R²
 del ajuste, lectura repetida en el pico) antes de darla por válida permite detectar a tiempo un error de lectura o de digitación, como el de
-la traza R03 (sección 3.1). Y la diferencia de {f1(d_pil, 0)} fs entre sesiones a 5 A indica que la reproducibilidad entre
-días es el componente dominante de la incertidumbre del método, no el ruido de lectura.""")
+la traza R03 (sección 3.1).""")
     D.sec(2, "4.5", "Limitaciones")
-    D.add("<ul><li>El día quedó confundido con la corriente; las S por corriente subestiman la variabilidad del método.</li>"
-          "<li>No se midió el espectro del láser, que es lo que separaría el chirp de un cambio real del láser; el eje de retardo tampoco se verificó con un desplazamiento conocido.</li>"
-          "<li>Temperatura, humedad, hora de encendido del láser y potencia media no quedaron registradas.</li>"
-          "<li>El barrido a 5 A cubrió 1,8 anchos de autocorrelación a la derecha del pico, por debajo del mínimo de 2 fijado en el protocolo; el ajuste con fondo libre reduce el efecto, pero el aviso quedó registrado.</li>"
-          "<li>La hora de fin de la traza R09 de 6 A se anotó igual a la de inicio.</li>"
-          "<li>Una lectura de la traza R03 de 6 A (130 µm) se digitó con un orden de magnitud de menos; se detectó por el R² de la traza y se corrigió el 4 de diciembre de 2026 (sección 3.1).</li>"
+    D.add("<ul><li>El día quedó confundido con la corriente: su efecto no se puede estimar, y las S por corriente miden solo la repetibilidad dentro de una sesión.</li>"
+          "<li>La temperatura y la humedad del laboratorio no quedaron registradas por no contar con la instrumentación necesaria.</li>"
           "<li>El patrón a 7 A tiene una discrepancia interna de 16 fs en la hoja de fábrica.</li>"
           "<li>La estimación de dispersión del capítulo 5 es un cálculo, no una medición: supone el pulso de fábrica sin chirp y con la forma indicada, el GDD de los espejos no está publicado "
-          "(entra como supuesto de 0 fs² con sensibilidad de ±300 fs² por reflexión), la lente es un supuesto por confirmar y las distancias en aire no se conocen.</li></ul>")
+          "(entra como supuesto de 0 fs² con sensibilidad de ±300 fs² por reflexión), la referencia de la lente no se conoce, por lo que se supuso una (LA1131-B), y la dispersión en aire se puede considerar despreciable.</li></ul>")
 
     # ============================================================== capítulo 5: dispersión (estimación por cálculo)
     import re as _re
     coma = lambda t: _re.sub(r"(\d)\.(\d)", r"\1,\2", t)
     mat = E["materiales_780nm"]
-    bbo = E["bbo"]
     gdd_cubo, gdd_aire, gdd_bbo = E["GDD_cubo_un_paso_fs2"], E["GDD_aire_1m_fs2"], E["GDD_BBO_medio_fs2"]
+    assert f1(gdd_aire, 0) == f1(gdd_aire_m, 0)
     gdd_lente = ref["GDD_lente_fs2"]
-    F5 = "Los autores, cálculo con la estimación de dispersión del 9 de diciembre de 2026 (anexo B)."
+    F5 = "Los autores, cálculo de la estimación de dispersión (anexo B)."
     D.sec(1, "5.", "Estimaciones adicionales: dispersión en el autocorrelador", cap=True)
     D.sec(2, "5.1", "Propósito y alcance")
     D.p("""Este capítulo es una <b>estimación por cálculo, no una medición</b>. Su propósito es explicar parte de la desviación del capítulo 3: el autocorrelador mide el
-pulso en el cristal no lineal, no el que sale del láser, y entre la salida y el cristal el pulso atraviesa vidrio y aire que lo ensanchan (sección 1.3). Queremos saber cuánta dispersión de
-retardo de grupo (GDD, en fs²) acumula el pulso en cada brazo del autocorrelador hasta que los dos haces se recombinan en el cristal, y qué ancho estaría midiendo realmente el montaje con esa dispersión.""",
-        """Distinguimos tres tipos de información y los rotulamos así en todo el capítulo: <b>dato de catálogo</b> (lo que publica el fabricante, consultado el 9 de diciembre de 2026),
-<b>cálculo</b> (lo que sale de las ecuaciones de Sellmeier y de la propagación numérica del pulso) y <b>supuesto</b> (lo que fijamos nosotros porque no hay dato, como el GDD de los espejos). Las cifras salen
-del archivo de resultados de la estimación (anexo B) y se redondean solo al presentar.""")
+pulso en el cristal no lineal, no el que sale del láser, y entre la salida y el cristal el pulso atraviesa vidrio que lo ensancha (sección 1.3). Queremos saber cuánto GDD
+acumula el pulso hasta el cristal y qué ancho mediría el autocorrelador con esa dispersión.""",
+        """Distinguimos tres tipos de información: <b>dato de catálogo</b> (lo que publica el fabricante, consultado el 9 de diciembre de 2026),
+<b>cálculo</b> (lo que sale de aplicar el procedimiento de la sección 1.3.2) y <b>supuesto</b> (lo que fijamos nosotros porque no hay dato, como el GDD de los espejos).""")
 
     D.sec(2, "5.2", "Elementos del camino óptico")
-    D.p("""El haz sale del láser, pasa por dos espejos de plata protegida (PF10-03-P01) antes del divisor, entra al cubo divisor 50:50 (BS014, de 25,4 mm de N-BK7) y se separa en dos brazos: uno con dos espejos
-dieléctricos de banda ancha (BB1-E03) y otro con tres. Cada haz atraviesa el cubo una sola vez y los haces se recombinan fuera del cubo, en el cristal de BBO de EKSMA de 1 mm, tipo I, θ = 29°.
-Una lente enfoca los haces en el cristal. La identificación de qué espejo es cuál (a partir de la descripción de catálogo) y la lente (LA1131-B) son <b>supuestos por confirmar</b>.""")
+    D.p("""El haz sale del láser, se refleja en dos espejos de plata protegida, entra al cubo divisor 50:50 (25,4 mm de vidrio N-BK7) y se separa en dos brazos: uno con dos espejos
+dieléctricos y otro con tres. Cada haz atraviesa el cubo una sola vez, y una lente enfoca los dos haces en el cristal de BBO de 1 mm, donde se recombinan.
+La referencia de la lente (LA1131-B) y la identificación de cada espejo son <b>supuestos por confirmar</b>.""")
     D.tab("Elementos del camino óptico del autocorrelador y dato de dispersión disponible para cada uno",
-          ["Elemento", "Referencia", "Qué es", "Dato de dispersión disponible"],
-          [["Espejos de entrada (2)", "PF10-03-P01", "Plata protegida, sustrato de sílice fundida",
-            "<b>Catálogo:</b> Thorlabs no publica GDD. <b>Supuesto:</b> 0 fs² por reflexión."],
-           ["Espejos de los brazos (2 en un brazo, 3 en el otro)", "BB1-E03", "Dieléctrico de banda ancha, 750 a 1100 nm, sílice fundida",
-            "<b>Catálogo:</b> Thorlabs no publica GDD y advierte “not suitable for ultrafast applications”. <b>Supuesto:</b> 0 fs² por reflexión, con sensibilidad de ±300 fs² por reflexión (780 nm está a 30 nm del borde de la banda)."],
-           ["Divisor de haz", "BS014", "Cubo divisor 50:50 no polarizante, 700 a 1100 nm, de 25,4 mm (N-BK7)",
-            f"<b>Catálogo:</b> no publica GDD (el material N-BK7 se leyó en la página de la familia hermana de 1100 a 1600 nm). <b>Cálculo:</b> {f1(gdd_cubo, 0)} fs² por paso; un solo paso por haz."],
-           ["Lente de enfoque (supuesta)", "LA1131-B", "Plano-convexa de N-BK7, Ø 1 pulgada, f = 50 mm, antirreflejo 650 a 1050 nm",
-            f"<b>Catálogo:</b> espesor central 5,3 mm (borde 2,0 mm); no publica GDD. <b>Cálculo:</b> {f1(gdd_lente, 0)} fs² (GVD del N-BK7 × espesor). <b>Supuesto:</b> la referencia de la lente."],
-           ["Cristal no lineal", "BBO, EKSMA Optics, 6 × 6 × 1 mm", "SHG tipo I, θ = 29°, φ = 90°",
-            f"<b>Cálculo:</b> GVD de {f1(mat['BBO ordinario']['GVD_fs2_mm'], 1)} fs²/mm; hasta la mitad del cristal (0,5 mm), {f1(gdd_bbo, 0)} fs²; desajuste de velocidades de grupo {f1(bbo['GVM_fs_mm'], 1)} fs/mm."],
-           ["Aire y otros vidrios", "Sin identificar", "Aire entre elementos; filtros y ventanas",
-            f"<b>Supuesto:</b> 1 m de aire por brazo ({f1(gdd_aire, 0)} fs²). Otros vidrios: desconocidos, no incluidos."]],
-          "Thorlabs y EKSMA Optics (fichas consultadas el 9 de diciembre de 2026); cálculo de los autores.", first_left=True, izq=(1, 2, 3))
-    D.p("""Como los espejos no tienen GDD publicado, entran al cálculo como escenarios, no como datos: 0 fs² por reflexión (caso de referencia) y ±300 fs² por reflexión para el BB1-E03 (sensibilidad).
-La lente LA1131-B es la más gruesa de la serie de Ø 1" que se usa para enfocar en el cristal, de modo que su espesor central es una cota superior: en un autocorrelador no colineal los haces pasan fuera del centro,
-donde hay menos vidrio. Se comparan además la LA1608-B (4,1 mm) y la LA1509-B (3,6 mm) en la sección 5.6.""")
+          ["Elemento", "Referencia", "Dato de dispersión"],
+          [["Espejos de entrada (2), plata protegida", "PF10-03-P01", "El catálogo no publica GDD. <b>Supuesto:</b> 0 fs² por reflexión."],
+           ["Espejos de los brazos (2 en un brazo, 3 en el otro), dieléctricos de 750 a 1100 nm", "BB1-E03",
+            "El catálogo no publica GDD y advierte que no son adecuados para aplicaciones ultrarrápidas. <b>Supuesto:</b> 0 fs² por reflexión, con sensibilidad de ±300 fs²."],
+           ["Cubo divisor 50:50, 25,4 mm de N-BK7", "BS014", f"<b>Cálculo:</b> {f1(gdd_cubo, 0)} fs² (un paso por haz)."],
+           ["Lente de enfoque (supuesta), N-BK7, f = 50 mm", "LA1131-B", f"<b>Catálogo:</b> espesor central de 5,3 mm. <b>Cálculo:</b> {f1(gdd_lente, 0)} fs²."],
+           ["Cristal no lineal BBO de 1 mm", "EKSMA Optics", f"<b>Cálculo:</b> {f1(gdd_bbo, 0)} fs² hasta la mitad del cristal."],
+           ["Aire entre los elementos", "—", f"No se cuenta: unos {f1(gdd_aire, 0)} fs² por metro, despreciable frente al vidrio."]],
+          "Thorlabs y EKSMA Optics (fichas consultadas el 9 de diciembre de 2026); cálculo de los autores.", first_left=True, izq=(1, 2))
+    D.p("""Como los espejos no tienen GDD publicado, entran al cálculo como escenarios: 0 fs² por reflexión (caso de referencia) y ±300 fs² por reflexión para el BB1-E03 (sensibilidad).
+El espesor central de la lente es una cota superior, porque los haces pasan fuera del centro, donde hay menos vidrio.""")
 
     D.sec(2, "5.3", "Método")
-    D.p("""Para cada material de longitud L, el GDD se obtiene de la dispersión de velocidad de grupo (GVD) a 780 nm, que sale de la ecuación de Sellmeier del material derivando numéricamente la fase
-k(ω) = n(ω)ω/c respecto de ω. Usamos la ecuación del fabricante (SCHOTT AG, s. f.) para el N-BK7, la de Malitson (1965) para la sílice fundida, la de Eimerl et al. (1987) para el BBO y la de Edlén actualizada por Birch y Downs (1993) para el aire seco estándar (15 °C, 101 325 Pa):""")
-    D.eq(r"k(\omega) = \frac{n(\omega)\,\omega}{c}, \qquad \mathrm{GVD} = \frac{d^{2}k}{d\omega^{2}}, \qquad \mathrm{GDD} = \mathrm{GVD}\cdot L, \qquad \mathrm{TOD} = \mathrm{TOD}_{\mathrm{esp}}\cdot L")
-    ch = E["chequeo_800nm"]
-    D.tab("Propiedades de los materiales a 780 nm (cálculo con las ecuaciones de Sellmeier)",
-          ["Material", "n", "n<sub>g</sub>", "GVD (fs²/mm)", "TOD (fs³/mm)"],
-          [[m, f1(v["n"], 5), f1(v["n_g"], 5), f1(v["GVD_fs2_mm"], 3), f1(v["TOD_fs3_mm"], 3)] for m, v in mat.items()], F5)
-    D.p(f"""Las ecuaciones se comprobaron a 800 nm contra valores de tabla: N-BK7 {f1(ch['N-BK7_800nm'], 2)} fs²/mm, sílice fundida {f1(ch['Silice_800nm'], 2)} fs²/mm, BBO ordinario {f1(ch['BBO_o_800nm'], 2)} fs²/mm
-y aire {f1(ch['Aire_800nm_fs2_m'], 1)} fs²/m.""",
-        """El cálculo del ancho que mediría el autocorrelador es numérico y no usa la fórmula gaussiana de la sección 1.3. Parte de un pulso limitado por transformada con el ancho de la hoja de fábrica
-(107, 76 y 54 fs a 5, 6 y 7 A para sech²; para la gaussiana se reinterpreta la misma traza de fábrica, como en la sección 3.4.2, lo que da 116,4, 82,7 y 58,7 fs), lo propaga por transformada de Fourier aplicando el GDD y el TOD acumulados (δω es la frecuencia angular medida desde la portadora),
-calcula la autocorrelación de intensidad no colineal y ajusta la traza simulada con el modelo de la misma forma, como en el análisis de las trazas medidas. Se usa el GDD medio de los dos brazos y el TOD del cubo, y el cristal se cuenta hasta su mitad (0,5 mm):""")
-    D.eq(r"E_{\mathrm{sal}}(\delta\omega) = E_{\mathrm{ent}}(\delta\omega)\,\exp\!\left[i\left(\frac{1}{2}\,\mathrm{GDD}\,\delta\omega^{2} + \frac{1}{6}\,\mathrm{TOD}\,\delta\omega^{3}\right)\right]")
-    D.p(f"""Además se aplica el filtro del segundo armónico por el desajuste de velocidades de grupo (GVM) entre la fundamental ordinaria a 780 nm y el armónico extraordinario a 390 nm en el cristal de longitud L = 1 mm
-(n<sub>g</sub> = {f1(bbo['n_g_780_o'], 5)} y {f1(bbo['n_g_390_e'], 5)}, GVM = {f1(bbo['GVM_fs_mm'], 1)} fs/mm). Para el ajuste de fase a 780 nm el ángulo es {f1(bbo['theta_ajuste_780_grados'], 2)}° frente al corte del cristal de {f1(bbo['theta_corte_grados'], 1)}°,
-lo que pide un giro externo de unos {f1(bbo['giro_externo_necesario_grados'], 1)}° (cálculo):""")
-    D.eq(r"\mathrm{GVM} = \frac{n_{g}(2\omega,\ e) - n_{g}(\omega,\ o)}{c}, \qquad H(\delta\omega) = \operatorname{sinc}\!\left(\frac{\mathrm{GVM}\,L\,\delta\omega}{2}\right)")
+    D.p("""El GDD de cada vidrio se calcula como en la sección 1.3.2: la GVD del material a 780 nm por el espesor atravesado. Usamos la ecuación de Sellmeier del fabricante (SCHOTT AG, s. f.) para el N-BK7 y la de
+Eimerl et al. (1987) para el BBO. Para el aire, la ecuación de Edlén actualizada por Birch y Downs (1993) da la GVD de la tabla, tan pequeña que no se cuenta.""")
+    D.tab("GVD de los materiales a 780 nm (cálculo con las ecuaciones de Sellmeier)",
+          ["Material", "Índice de refracción n", "GVD (fs²/mm)", "TOD (fs³/mm)"],
+          [[m, f1(mat[m]["n"], 5), f1(mat[m]["GVD_fs2_mm"], 3), f1(mat[m]["TOD_fs3_mm"], 3)] for m in ("N-BK7", "BBO ordinario", "Aire")], F5)
+    D.p(f"""La tabla incluye la dispersión de tercer orden (TOD, en fs³ por milímetro), el término que sigue al GDD en la fase espectral. Mientras el GDD ensancha el
+pulso de forma simétrica, el TOD lo deforma de manera asimétrica y le añade pequeños pulsos satélite a un lado. Su importancia crece muy rápido al acortarse el pulso
+(su efecto va como TOD/τ<sub>p</sub>³, frente a GDD/τ<sub>p</sub>² para el GDD), y es decisivo en pulsos de pocas decenas de femtosegundos o menos. El cálculo lo incluye,
+pero para los pulsos de este trabajo (54 fs o más) y el vidrio del montaje (unos {f1(round(tod_tot, -1), 0)} fs³ acumulados) su efecto es pequeño frente al del GDD.""")
+    D.p("""Con el GDD total, el ancho que reportaría el autocorrelador se obtiene por cálculo numérico: se parte de un pulso sin chirp con el ancho de la hoja de fábrica
+(107, 76 y 54 fs, el mismo valor para las dos formas), se le aplica el GDD, se simula la traza de autocorrelación y se ajusta con el mismo modelo que las trazas medidas.""")
 
     D.sec(2, "5.4", "Presupuesto de GDD por brazo")
-    D.p(f"""La tabla siguiente da las partes de cada brazo hasta el cristal, para el caso de referencia (lente LA1131-B supuesta y espejos sin dispersión) y para los dos casos de sensibilidad de los espejos
-(+300 y −300 fs² por reflexión). Los GDD de los espejos son supuestos del escenario, no datos. En el caso de referencia el GDD es de {f1(gdd_ref, 0)} fs² por brazo y el cubo divisor aporta el {f1(pct_cubo, 0)} %:
-es el elemento dominante; los espejos, el aire y el cristal suman del orden de decenas de fs² si los espejos se portan bien.""")
+    D.p(f"""La tabla siguiente suma las partes de un brazo hasta el cristal, para el caso de referencia (espejos sin dispersión) y para los dos casos de sensibilidad de los espejos.
+En el caso de referencia el GDD es de {f1(gdd_ref, 0)} fs² y el cubo divisor aporta el {f1(pct_cubo, 0)} %: es el elemento dominante. Los dos brazos acumulan prácticamente lo mismo,
+porque solo se diferencian en un espejo.""")
     casos3 = [ref, U[k_mas], U[k_menos]]
     claves_p = list(ref["partes_brazo_2_fs2"])
-    assert all(list(c["partes_brazo_2_fs2"]) == claves_p for c in casos3)
+    assert all(list(c["partes_brazo_2_fs2"]) == claves_p for c in casos3) and not any("aire" in k for k in claves_p)
     filas = [[coma(k)] + [f1(c["partes_brazo_2_fs2"][k], 0) for c in casos3] for k in claves_p]
-    filas += [["GDD total, brazo de 2"] + [f1(c["GDD_brazo_2_fs2"], 0) for c in casos3],
-              ["GDD total, brazo de 3"] + [f1(c["GDD_brazo_3_fs2"], 0) for c in casos3],
-              ["GDD usado (media de los dos brazos)"] + [f1(c["GDD_usado_fs2"], 0) for c in casos3]]
-    D.tab("Presupuesto de GDD del brazo de 2 espejos (fs²) con la lente LA1131-B supuesta, y totales por brazo",
-          ["Parte", "Espejos sin dispersión (referencia)", "BB1-E03 +300 fs² por reflexión", "BB1-E03 −300 fs² por reflexión"],
-          filas, F5, tot=(len(claves_p), len(claves_p) + 1, len(claves_p) + 2))
-    D.p("""Los dos brazos acumulan prácticamente lo mismo: la única diferencia es un espejo BB1-E03 (2 frente a 3), es decir, el GDD de un espejo, desconocido. Si fuera grande (±300 fs²) la traza sería una correlación
-cruzada de dos pulsos algo distintos, pero el efecto sobre el ancho es pequeño frente al del vidrio del cubo.""")
+    filas += [["GDD usado (media de los dos brazos)"] + [f1(c["GDD_usado_fs2"], 0) for c in casos3]]
+    D.tab("Presupuesto de GDD del brazo de 2 espejos (fs²) con la lente LA1131-B supuesta",
+          ["Parte", "Espejos sin dispersión (referencia)", "Espejos con +300 fs² por reflexión", "Espejos con −300 fs² por reflexión"],
+          filas, F5, tot=(len(claves_p),))
 
     D.sec(2, "5.5", "Cuánto se ensancha el pulso y qué reportaría el autocorrelador")
-    D.p("""La tabla siguiente reúne, para el caso de referencia y por forma de pulso, el ancho de entrada (el de la hoja de fábrica; en la gaussiana, el reinterpretado), el ancho real del pulso en el cristal, el ensanche
-(real menos entrada), el ancho que reportaría el autocorrelador (ajuste de la traza simulada con el modelo de la misma forma y con el filtro de GVM), el ancho medido, la razón medido/estimado y la fracción del ensanche medido
-(medido menos entrada) que explica la dispersión. Anchos en fs.""")
+    D.p("""La tabla siguiente compara, para el caso de referencia, el ancho de la hoja de fábrica, el ancho que reportaría el autocorrelador con la dispersión estimada y el ancho medido.
+La última columna dice qué parte de la diferencia entre lo medido y la hoja de fábrica explica la dispersión.""")
     filas = []
     for forma, etq in (("sech2", "sech²"), ("gauss", "Gaussiana")):
         for n in NIV:
             r = ref["resultados"][forma][n]
-            filas.append([etq, n, f1(r["tau_entrada_fs"], 1), f1(r["tau_real_en_cristal_fs"], 1), "+" + f1(r["ensanche_real_fs"], 1), f1(r["tau_ajustado_con_GVM_fs"], 1),
-                          f1(r["tau_medido_fs"], 2), f1(r["razon_medido_sobre_estimado"], 2), f1(100 * r["fraccion_del_ensanche_explicada"], 1) + " %"])
-    D.tab("Ancho del pulso en el cristal y ancho que reportaría el autocorrelador frente al medido (lente LA1131-B supuesta, espejos sin dispersión)",
-          ["Forma", "Nivel", "τ de entrada", "τ real en el cristal", "Ensanche real", "τ que reportaría el ajuste (con GVM)", "τ medido", "Razón medido/estimado", "Fracción del ensanche medido explicada"],
+            assert abs(r["tau_entrada_fs"] - {"5 A": 107, "6 A": 76, "7 A": 54}[n]) < 1e-9
+            filas.append([etq, n, f1(r["tau_entrada_fs"], 0), f1(r["tau_ajustado_con_GVM_fs"], 1), f1(r["tau_medido_fs"], 1), f1(100 * r["fraccion_del_ensanche_explicada"], 0) + " %"])
+    D.tab("Ancho que reportaría el autocorrelador con la dispersión estimada frente al ancho medido (caso de referencia)",
+          ["Forma", "Nivel", "Hoja de fábrica (fs)", "Estimado con dispersión (fs)", "Medido (fs)", "Parte de la diferencia explicada"],
           filas, F5, first_left=True, izq=(1,))
-    assert all(abs(rg[n]["tau_ajustado_sin_GVM_fs"] - rg[n]["tau_ajustado_con_GVM_fs"]) < 0.2 for n in NIV)
-    D.fig(F.fig_dispersion(E, CASO), "Ancho de entrada, ancho que reportaría el autocorrelador según la estimación de dispersión y ancho medido, por nivel y forma del pulso (lente LA1131-B supuesta, espejos sin dispersión).",
-          "Los autores, cálculo con la estimación de dispersión del 9 de diciembre de 2026 y análisis de las trazas medidas.")
-    D.p("""Con la gaussiana el filtro de GVM no cambia el ancho ajustado: el espectro del segundo armónico de dos gaussianas con el mismo chirp no depende del retardo, y las columnas con y sin GVM coinciden. Con sech² el filtro sube el ancho
-ajustado unos pocos femtosegundos.""")
+    D.fig(F.fig_dispersion(E, CASO), "Ancho de la hoja de fábrica, ancho que reportaría el autocorrelador según la estimación de dispersión y ancho medido, por nivel y forma del pulso (caso de referencia).",
+          "Los autores, cálculo con la estimación de dispersión y análisis de las trazas medidas.")
+    D.p(f"""La dispersión sí ensancha el pulso, y más cuanto más corto es: explica el {pct(rs)} % de la diferencia con sech² y el {pct(rg)} % con gaussiana a 5 / 6 / 7 A. Pero en ningún nivel
+alcanza a explicar lo medido.""")
 
-    D.sec(2, "5.6", "Sensibilidad y problema inverso")
-    D.p(f"""La sensibilidad a los supuestos se resume en la tabla siguiente: los espejos con ±300 fs² por reflexión y las otras dos lentes de la serie (LA1608-B, GDD de la lente {f1(U[k_1608]['GDD_lente_fs2'], 0)} fs²; LA1509-B, {f1(U[k_1509]['GDD_lente_fs2'], 0)} fs²).
-Cambiar la lente mueve poco el resultado, de modo que su elección no es crítica; los espejos sí lo mueven, pero la dispersión sigue sin explicar todo lo medido.""")
-    etqs = [(CASO, "Referencia: LA1131-B (5,3 mm), espejos 0 fs²"), (k_mas, "LA1131-B, espejos +300 fs² por reflexión"), (k_menos, "LA1131-B, espejos −300 fs² por reflexión"),
-            (k_1608, "LA1608-B (4,1 mm), espejos 0 fs²"), (k_1509, "LA1509-B (3,6 mm), espejos 0 fs²")]
+    D.sec(2, "5.6", "Sensibilidad a los supuestos")
+    D.p("""La tabla siguiente repite el cálculo cambiando los dos supuestos: el GDD de los espejos (±300 fs² por reflexión) y la lente (otras dos de la misma serie, más delgadas).
+Cambiar la lente mueve poco el resultado; los espejos sí lo mueven, pero la dispersión sigue sin explicar todo lo medido.""")
+    etqs = [(CASO, "Referencia: lente LA1131-B, espejos 0 fs²"), (k_mas, "Espejos +300 fs² por reflexión"), (k_menos, "Espejos −300 fs² por reflexión"),
+            (k_1608, "Lente LA1608-B (4,1 mm)"), (k_1509, "Lente LA1509-B (3,6 mm)")]
     filas = []
     for k, etq in etqs:
-        for forma, fe in (("sech2", "sech²"), ("gauss", "Gaussiana")):
-            rr = U[k]["resultados"][forma]
-            filas.append([etq, f1(U[k]["GDD_usado_fs2"], 0), fe] + [f1(rr[n]["tau_ajustado_con_GVM_fs"], 1) for n in NIV] + [f1(100 * rr[n]["fraccion_del_ensanche_explicada"], 1) for n in NIV])
-    D.tab("Sensibilidad de la estimación: ancho que reportaría el autocorrelador (fs) y fracción del ensanche medido explicada (%) a 5 / 6 / 7 A",
-          ["Caso", "GDD usado (fs²)", "Forma", "τ 5 A", "τ 6 A", "τ 7 A", "% 5 A", "% 6 A", "% 7 A"], filas, F5)
-    D.p(f"""Aun con el supuesto pesimista de +300 fs² por espejo, la dispersión explicaría como máximo el {mas_s7} % (sech²) y el {mas_g7} % (gaussiana) del ensanche a 7 A, y el {mas_s5} % y el {mas_g5} % a 5 A. <b>Problema inverso</b>
-(cálculo): el GDD que haría falta para que el ancho aparente coincida con el medido, con el pulso sech² limitado por transformada de fábrica, es el de la tabla siguiente, entre {f1(min(inv[n]['GDD_necesario_fs2'] / gdd_ref for n in NIV), 1)} y {f1(max(inv[n]['GDD_necesario_fs2'] / gdd_ref for n in NIV), 1)}
-veces el total estimado de {f1(gdd_ref, 0)} fs².""")
-    D.tab("Problema inverso: GDD necesario para reproducir el ancho medido con un pulso sech² limitado por transformada",
+        filas.append([etq, f1(U[k]["GDD_usado_fs2"], 0)] + [" / ".join(f1(100 * U[k]["resultados"][forma][n]["fraccion_del_ensanche_explicada"], 0) for n in NIV) for forma in ("sech2", "gauss")])
+    D.tab("Sensibilidad de la estimación: parte de la diferencia explicada (%) a 5 / 6 / 7 A",
+          ["Caso", "GDD (fs²)", "sech² (%)", "Gaussiana (%)"], filas, F5)
+    D.p(f"""Aun con el supuesto pesimista de +300 fs² por espejo, la dispersión explicaría como máximo el {mas_s7} % (sech²) y el {mas_g7} % (gaussiana) de la diferencia a 7 A. Visto al revés: para
+que la dispersión sola explicara el ancho medido haría falta el GDD de la tabla siguiente, entre {f1(min(inv[n]['GDD_necesario_fs2'] / gdd_ref for n in NIV), 1)} y {f1(max(inv[n]['GDD_necesario_fs2'] / gdd_ref for n in NIV), 1)}
+veces el estimado de {f1(gdd_ref, 0)} fs², y además un valor distinto en cada corriente, cuando un montaje fijo tiene uno solo.""")
+    D.tab("GDD que haría falta para que la dispersión sola explicara el ancho medido (pulso sech²)",
           ["Nivel", "GDD necesario (fs²)", "Equivale a (mm de N-BK7)"],
           [[n, f1(inv[n]["GDD_necesario_fs2"], 0), f1(inv[n]["equivale_a_mm_de_N-BK7"], 0)] for n in NIV], F5)
 
     D.sec(2, "5.7", "Lectura y limitaciones")
-    D.p(f"""<b>Lectura.</b> La dispersión del montaje ensancha de verdad los pulsos (sech²: {ens(rs)} fs; gaussiana: {ens(rg)} fs a 5 / 6 / 7 A) y más cuanto más corto es el pulso. Explica el {pct(rs)} % del ensanche medido con sech² y el
-{pct(rg)} % con gaussiana. Aun con el supuesto pesimista de +300 fs² por espejo no pasa del {mas_s7} % al {mas_g7} % a 7 A ni del {mas_g5} % al {mas_s5} % a 5 A. Ningún GDD único explica los tres niveles. Por tanto, la dispersión del autocorrelador es una
-contribución real pero parcial, y el resto del ensanche queda para la otra explicación compatible con el patrón de la sección 4.3: el chirp o un cambio real del láser.""")
+    D.p(f"""<b>Lectura.</b> La dispersión del montaje es una contribución real pero parcial: explica el {pct(rs)} % de la diferencia con sech² y el {pct(rg)} % con gaussiana, y ningún GDD único explica los tres niveles.
+El resto queda para la otra explicación compatible con el patrón de la sección 4.3: el chirp o un cambio real del láser.""")
     D.p("""<b>Limitaciones.</b>""")
-    D.add("<ul><li>El pulso de fábrica se supone sin chirp y limitado por transformada con el ancho de la hoja; si el láser lo entrega con chirp, el vidrio puede ensancharlo más o comprimirlo.</li>"
-          "<li>El GDD de los espejos no está publicado: entra como supuesto de 0 fs² con sensibilidad de ±300 fs² por reflexión, y la identificación de cuál espejo es cuál queda por confirmar.</li>"
-          "<li>La lente es un supuesto (LA1131-B) y las distancias en aire no se conocen; se usó 1 m por brazo. No se incluyen filtros ni ventanas.</li>"
-          "<li>La forma del pulso es un supuesto (sech² o gaussiana), y la gaussiana se obtiene reinterpretando la misma traza de fábrica.</li>"
+    D.add("<ul><li>El pulso de fábrica se supone sin chirp; si el láser lo entrega con chirp, el vidrio puede ensancharlo más o comprimirlo.</li>"
+          "<li>El GDD de los espejos no está publicado: entra como supuesto de 0 fs² con sensibilidad de ±300 fs² por reflexión.</li>"
+          "<li>La lente es un supuesto (LA1131-B). No se incluyen filtros ni ventanas, y la dispersión del aire se desprecia.</li>"
+          "<li>La forma del pulso es un supuesto (sech² o gaussiana).</li>"
           "<li>Es un cálculo: no sustituye una medición de la dispersión del montaje ni del chirp del láser.</li></ul>")
 
     # ============================================================== conclusiones
@@ -1030,40 +991,37 @@ contribución real pero parcial, y el resto del ensanche queda para la otra expl
 fábrica: {f1(R['I1']['media'])} fs frente a 107 fs a 5 A, {f1(R['I2']['media'])} fs frente a 76 fs a 6 A y {f1(R['I3']['media'])} fs frente a 54 fs a 7 A. Se rechaza
 H<sub>0</sub>: μ<sub>k</sub> = τ<sub>0,k</sub> con t<sub>0</sub> = {f1(R['I1']['t0'], 1)}, {f1(R['I2']['t0'], 1)} y {f1(R['I3']['t0'], 1)} (8 g.l.) y valores P menores que 10<sup>−6</sup>, y los
 intervalos de confianza del 95 % de la diferencia (+{f1(R['I1']['IC'][0] - 107)} a +{f1(R['I1']['IC'][1] - 107)}, +{f1(R['I2']['IC'][0] - 76)} a +{f1(R['I2']['IC'][1] - 76)} y
-+{f1(R['I3']['IC'][0] - 54)} a +{f1(R['I3']['IC'][1] - 54)} fs) quedan por fuera de la banda de ±10 fs: desviación en los tres niveles. Con el ajuste gaussiano de las mismas trazas los anchos son {f1(RG['I1']['media'])}, {f1(RG['I2']['media'])} y {f1(RG['I3']['media'])} fs y la decisión es la misma, tanto frente
-a la hoja tal cual (t<sub>0</sub> = {f1(RG['I1']['t0'], 1)}, {f1(RG['I2']['t0'], 1)} y {f1(RG['I3']['t0'], 1)}) como frente a la hoja reinterpretada con la forma gaussiana, τ<sub>0,G</sub> = {f1(RGb['I1']['tau0'], 1)}, {f1(RGb['I2']['tau0'], 1)} y {f1(RGb['I3']['tau0'], 1)} fs
-(t<sub>0</sub> = {f1(RGb['I1']['t0'], 1)}, {f1(RGb['I2']['t0'], 1)} y {f1(RGb['I3']['t0'], 1)}); todos con 8 g.l. y valores P menores que 10<sup>−6</sup>.</li>
-<li>La conclusión es robusta: se mantiene con el estimador FWHM × 0,65 y con la prueba de Wilcoxon (para las dos formas y las dos referencias).</li>
-<li>El diseño de comparación simple por nivel cumplió su propósito con holgura: el número de réplicas fijado con la curva OC (n = 9 para
-δ = 10 fs con potencia 0,90) resultó en una precisión que detectaría diferencias de {f1(dd_lo, 1)} a {f1(dd_hi, 1)} fs en las tres corrientes; la diferencia observada es de {f1(dif_lo, 0)} a
++{f1(R['I3']['IC'][0] - 54)} a +{f1(R['I3']['IC'][1] - 54)} fs) quedan por fuera de la banda de ±10 fs: desviación en los tres niveles. Con el ajuste gaussiano de las mismas trazas los anchos son {f1(RG['I1']['media'])}, {f1(RG['I2']['media'])} y {f1(RG['I3']['media'])} fs y la decisión es la misma
+(t<sub>0</sub> = {f1(RG['I1']['t0'], 1)}, {f1(RG['I2']['t0'], 1)} y {f1(RG['I3']['t0'], 1)}, con 8 g.l. y valores P menores que 10<sup>−6</sup>).</li>
+<li>La decisión no depende del supuesto de normalidad, que quedó en duda a 5 A: la prueba de Wilcoxon, que no lo exige, rechaza H<sub>0</sub> en las tres corrientes y con las dos formas (P = {f1(p_wil_max, 4)}).</li>
+<li>El diseño de comparación simple por nivel cumplió su propósito con holgura: el número de réplicas fijado con la curva OC (n = 9, una más que las 8 que exigía una potencia de 0,90
+para δ = 10 fs) resultó en una precisión que detectaría diferencias de {f1(dd_lo, 1)} a {f1(dd_hi, 1)} fs en las tres corrientes; la diferencia observada es de {f1(dif_lo, 0)} a
 {f1(dif_hi, 0)} fs.</li>
-<li>La repetibilidad de la técnica dentro de una sesión es de 1 a 2 fs (CV ≈ 1 %); la reproducibilidad entre sesiones, estimada con el
-piloto, es del orden de 15 fs y domina la incertidumbre del método.</li>
+<li>La repetibilidad de la técnica dentro de una sesión es de unos 2 fs (S de {f1(S_lo, 2)} a {f1(S_hi, 2)} fs; error estándar de la media de {f1(ee_lo, 2)} a {f1(ee_hi, 2)} fs).</li>
 <li>La razón medido/fábrica es {f1(R['I1']['razon'], 2)}, {f1(R['I2']['razon'], 2)} y {f1(R['I3']['razon'], 2)}. No es constante: crece a medida que el pulso de fábrica es más
 corto. Ese patrón apunta a un ensanchamiento que depende del pulso (dispersión del montaje o chirp del láser) y no a un error de escala del eje
 de retardo, que multiplicaría los tres anchos por la misma constante. Los datos no permiten separar la dispersión y el chirp de un cambio real del láser.</li>
-<li>La estimación por cálculo de la dispersión del montaje (capítulo 5; no es una medición) da {f1(gdd_ref, 0)} fs² por brazo, de los que el cubo divisor aporta el {f1(pct_cubo, 0)} %, y ensancha el pulso en {ens(rs)} fs
-(sech²) y {ens(rg)} fs (gaussiana) a 5 / 6 / 7 A: más cuanto más corto es el pulso. Explica el {pct(rs)} % (sech²) y el {pct(rg)} % (gaussiana) del ensanche medido; aun con +300 fs² por espejo
-no pasa del {mas_s7} % al {mas_g7} % a 7 A ni del {mas_g5} % al {mas_s5} % a 5 A, y ningún GDD único explica los tres niveles. La dispersión del autocorrelador es una contribución real pero parcial; el resto queda para el chirp o un
+<li>La estimación por cálculo de la dispersión del montaje (capítulo 5; no es una medición) da {f1(gdd_ref, 0)} fs² por brazo, de los que el cubo divisor aporta el {f1(pct_cubo, 0)} %, y ensancha más el pulso cuanto más corto es. Explica el {pct(rs)} % (sech²) y el {pct(rg)} % (gaussiana) de la diferencia entre lo medido y la hoja de fábrica a 5 / 6 / 7 A; aun con +300 fs² por espejo
+no pasa del {mas_s7} % (sech²) ni del {mas_g7} % (gaussiana) a 7 A, y ningún GDD único explica los tres niveles. La dispersión del autocorrelador es una contribución real pero parcial; el resto queda para el chirp o un
 cambio real del láser.</li>
-<li>El plan ejecutado (una corriente por día) confundió el día con la corriente. No altera la decisión, porque haría falta un efecto de
-sesión de {f1(dif_lo, 0)} a {f1(dif_hi, 0)} fs, pero sí hace que las S por corriente subestimen la variabilidad del método y que no se pueda tratar el día como bloque.</li>
+<li>El plan ejecutado (una corriente por día) confundió el día con la corriente. El día podría ser un factor significativo (alimentación eléctrica del láser, clima del
+laboratorio) y con este plan su efecto no se puede estimar ni separar del de la corriente: las S por corriente miden solo la repetibilidad dentro de una sesión y la
+diferencia frente al patrón incluye el posible efecto del día. La decisión se mantiene como resultado de la comparación tal como se ejecutó
+(la diferencia tiene el mismo signo y un tamaño parecido en los tres días), pero no se puede decir qué parte corresponde al día.</li>
 </ol>""")
-    D.sec(1, "", "Recomendaciones", cap=True)
+    D.sec(1, "", "Recomendaciones y futuros pasos", cap=True)
     D.add(f"""<ol>
 <li>Medir el espectro del láser a las tres corrientes y calcular Δν·τ<sub>p</sub>: un espectro igual al de fábrica con pulso largo indica chirp;
 uno más angosto, pérdida de desempeño del láser.</li>
-<li>Verificar el eje de retardo como buena práctica del instrumento: desplazar el brazo móvil una distancia conocida y medir el corrimiento
-del pico, o insertar una lámina de vidrio de espesor conocido en un brazo (Diels y Rudolph, 2006, fig. 9.6).</li>
-<li>El inventario del vidrio del camino óptico ya se hizo como estimación (capítulo 5). Falta confirmar la referencia real de la lente y de cada espejo (grabado en el borde o el reverso), las
-distancias en aire y el ángulo de incidencia, y pedir a Thorlabs la curva de GDD del recubrimiento E03; con eso se puede descontar el GDD del ancho medido o compensarlo con un par de prismas.</li>
+<li>Medir en el laboratorio la dispersión de cada elemento del camino óptico (cubo divisor, lente y espejos), para tener tabulado con seguridad cuánto dispersa cada uno:
+el capítulo 5 mostró que los fabricantes no siempre publican ese dato. Como alternativa, pedirlo al soporte técnico del fabricante y contrastarlo con lo medido en el laboratorio.</li>
 <li>En una nueva medición, ejecutar el plan balanceado del protocolo (las tres corrientes cada día, orden sorteado) para que el día quede en el
-error o como bloque, y registrar hora de encendido, temperatura y potencia media.</li>
-<li>Añadir un control de calidad por traza antes de darla por válida: R² del ajuste ≥ 0,99, lectura repetida en el máximo y barrido de al menos
-2 anchos de autocorrelación a cada lado del pico (a 5 A conviene empezar el barrido 20 µm antes).</li>
+error o como bloque, y registrar la temperatura y la humedad del laboratorio. Con réplicas de cada corriente en varios días, un estudio futuro podría
+además medir la reproducibilidad de la técnica entre días, que este trabajo no evaluó.</li>
 <li>Pedir a Calmar la aclaración de la discrepancia entre las tablas 4 y 5 de la hoja de pruebas a 7 A (70 frente a 54 fs).</li>
-<li>Con el instrumento calibrado, el siguiente paso natural es un diseño factorial 2<sup>k</sup> sobre los factores fijados en este trabajo
-(vidrio atravesado, potencia, espesor del cristal) para cuantificar cuánto cambia el ancho medido con cada uno.</li>
+<li>Con el instrumento verificado, el siguiente paso natural es un diseño robusto, más que un factorial, porque varios de los factores que cambian el ancho medido son
+difíciles de controlar (temperatura, humedad, alineación, deriva del láser). Esos entrarían como factores de ruido, y los que sí se pueden fijar (vidrio atravesado, potencia,
+espesor del cristal), como factores de control, para encontrar las condiciones en que el ancho medido sea menos sensible al ruido.</li>
 </ol>""")
 
     # ============================================================== bibliografía
@@ -1075,6 +1033,7 @@ error o como bloque, y registrar hora de encendido, temperatura y potencia media
         "CALMAR LASER. Carmel X-780: 780 nm High Power Femtosecond Fiber Laser. Hoja de datos, Rev. E. Palo Alto: Calmar Laser, 2025. 4 p.",
         "CALMAR LASER. Hoja de pruebas de fábrica del láser Carmel CFL-05RFF, serie 881139, sección 4: Output Characterization. Palo Alto: Calmar Laser, s. f.",
         "CHUNG, Jung-Ho y WEINER, Andrew M. Ambiguity of ultrashort pulse shapes retrieved from the intensity autocorrelation and the power spectrum. En: IEEE Journal of Selected Topics in Quantum Electronics. Vol. 7, no. 4 (2001); p. 656-666.",
+        "D'AGOSTINO, Ralph B. y STEPHENS, Michael A. (eds.). Goodness-of-Fit Techniques. New York: Marcel Dekker, 1986.",
         "DIELS, Jean-Claude y RUDOLPH, Wolfgang. Ultrashort Laser Pulse Phenomena: Fundamentals, Techniques, and Applications on a Femtosecond Time Scale. 2 ed. Burlington: Academic Press, 2006. 652 p.",
         "DONNELLY, T. D. y GROSSMAN, Carl. Ultrafast phenomena: A laboratory experiment for undergraduates. En: American Journal of Physics. Vol. 66, no. 8 (1998); p. 677-685.",
         "EIMERL, D. et al. Optical, mechanical, and thermal properties of barium borate. En: Journal of Applied Physics. Vol. 62, no. 5 (1987); p. 1968-1983.",
@@ -1083,7 +1042,6 @@ error o como bloque, y registrar hora de encendido, temperatura y potencia media
         "GUTIÉRREZ PULIDO, Humberto y DE LA VARA SALAZAR, Román. Análisis y diseño de experimentos. 2 ed. México: McGraw-Hill, 2008. 545 p.",
         "HAUS, Hermann A. Theory of mode locking with a fast saturable absorber. En: Journal of Applied Physics. Vol. 46, no. 7 (1975); p. 3049-3058.",
         "HAUS, Hermann A. Mode-locking of lasers. En: IEEE Journal of Selected Topics in Quantum Electronics. Vol. 6, no. 6 (2000); p. 1173-1185.",
-        "MALITSON, I. H. Interspecimen comparison of the refractive index of fused silica. En: Journal of the Optical Society of America. Vol. 55, no. 10 (1965); p. 1205-1209.",
         "MONMAYRANT, Antoine; WEBER, Sébastien y CHATEL, Béatrice. A newcomer's guide to ultrashort pulse shaping and characterization. En: Journal of Physics B: Atomic, Molecular and Optical Physics. Vol. 43, no. 10 (2010); art. 103001.",
         "MONTGOMERY, Douglas C. Diseño y análisis de experimentos. 2 ed. México: Limusa Wiley, 2004. 686 p.",
         "RATNER, Justin; STEINMEYER, Günter; WONG, Tsz Chun; BARTELS, Randy y TREBINO, Rick. Coherent artifact in modern pulse measurements. En: Optics Letters. Vol. 37, no. 14 (2012); p. 2874-2876.",
@@ -1104,11 +1062,11 @@ error o como bloque, y registrar hora de encendido, temperatura y potencia media
 en los libros de registro. El retardo es τ = 6,6713 fs × posición.""")
     for c in ("I1", "I2", "I3"):
         d = dias[c]
-        head = ["Posición (µm)", "τ (fs)"] + [t["hoja"] for t in d["trazas"]]
+        head = ["Posición (µm)"] + [t["hoja"] for t in d["trazas"]]
         xs = d["trazas"][0]["x"]
         rows = []
         for i, x in enumerate(xs):
-            rows.append([f1(x, 0), f1(x * CONV, 1)] + [f"{t['y'][i]:.3e}".replace(".", ",").replace("e-0", "e−").replace("e-", "e−") for t in d["trazas"]])
+            rows.append([f1(x, 0)] + [f"{t['y'][i]:.3e}".replace(".", ",").replace("e-0", "e−").replace("e-", "e−") for t in d["trazas"]])
         D.tab(f"Datos crudos de las trazas a {CUR[c]} ({d['fecha']}); potencia en W", head, rows, "Libros de registro de la medición.", cls="anexo nw", first_left=False)
     D.sec(2, "Anexo B.", "Fórmulas y programa de análisis")
     D.p("""Retardo: τ = 2Δx/c = 6,6713 fs por µm. Fondo de la traza: promedio de las dos primeras y las dos últimas lecturas. Ancho a media altura:
@@ -1117,23 +1075,35 @@ u = τ/t<sub>0</sub>, τ<sub>p</sub> = 1,7627 t<sub>0</sub>; gaussiana: g(τ) = 
 ajustado: y = B + A·g(τ − τ<sub>c</sub>; τ<sub>p</sub>) con A, B, τ<sub>c</sub> y τ<sub>p</sub> libres (scipy.optimize.curve_fit; el error estándar de
 τ<sub>p</sub> sale de la matriz de covarianza). Prueba t: t<sub>0</sub> = (ȳ − τ<sub>0</sub>)/(S/√n), valor P de dos colas con t<sub>n−1</sub>;
 IC: ȳ ± t<sub>0,025; n−1</sub> S/√n. Potencia: P(|T′| > t<sub>0,025; n−1</sub>) con T′ ~ t no central, λ = d√n. σ conservadora del piloto:
-S·√[(n − 1)/χ²<sub>0,20; n−1</sub>]. Normalidad: Shapiro-Wilk (scipy.stats.shapiro) y Anderson-Darling con el valor P aproximado de
-D'Agostino y Stephens; independencia: Durbin-Watson d = Σ(e<sub>t</sub> − e<sub>t−1</sub>)²/Σe<sub>t</sub>².""")
-    D.p("""Archivos: trabajo-practico/medicion/Medicion_{5,6,7}A_Autocorrelador.xlsx (libros usados en el laboratorio, generados por
-scripts/trabajo-practico/build_medicion_xlsx.py); scripts/trabajo-practico/analiza_medicion.py (análisis, escribe
-trabajo-practico/informe-final/analisis_medicion.json); figuras_informe.py y render_informe_final.py (este documento);
-build_informe_final.sh (PDF). Piloto: trabajo-practico/piloto/. Estimación de dispersión (capítulo 5): scripts/trabajo-practico/estima_dispersion.py y
-trabajo-practico/dispersion/estimacion_dispersion.json.""")
+S·√[(n − 1)/χ²<sub>0,20; n−1</sub>]. Residuos: e = τ<sub>p</sub> − ȳ de su corriente. Normalidad de los residuos: Shapiro-Wilk (scipy.stats.shapiro) y Anderson-Darling (scipy.stats.anderson) con el valor P aproximado de
+D'Agostino y Stephens (1986); independencia: Durbin-Watson d = Σ(e<sub>t</sub> − e<sub>t−1</sub>)²/Σe<sub>t</sub>². La estimación de dispersión del capítulo 5 incluye además
+la dispersión de tercer orden (TOD) del vidrio y el desajuste de velocidades de grupo en el cristal, que cambian el resultado en pocos femtosegundos.""")
+    D.p("""Todo el análisis se hizo en Python (numpy y scipy). Las llamadas principales, para las nueve réplicas de una corriente (vector tau_p) y su patrón tau_0, son:""")
+    D.add("""<div class="mono">import numpy as np
+from scipy import stats
+from scipy.optimize import curve_fit
+
+(B, A, tau_c, tau_p_k), cov = curve_fit(modelo, tau, y, p0)   # ajuste sech² o gaussiano de cada traza
+r = stats.ttest_1samp(tau_p, popmean=tau_0)                   # prueba t: r.statistic, r.pvalue
+ic = r.confidence_interval(0.95)                              # IC del 95 % de la media
+e = tau_p - tau_p.mean()                                      # residuos de la corriente
+stats.shapiro(e)                                              # normalidad: Shapiro-Wilk
+stats.anderson(e, "norm")                                     # normalidad: Anderson-Darling
+dw = np.sum(np.diff(e)**2) / np.sum(e**2)                     # independencia: Durbin-Watson
+stats.wilcoxon(tau_p - tau_0)                                 # respaldo no paramétrico
+t_c = stats.t.ppf(0.975, n - 1)
+potencia = stats.nct.sf(t_c, n - 1, d*np.sqrt(n)) + stats.nct.cdf(-t_c, n - 1, d*np.sqrt(n))</div>""")
     D.sec(2, "Anexo C.", "Salida completa del análisis por corriente")
     for c in ("I1", "I2", "I3"):
         p = R[c]
         D.add(f"""<div class="mono">{NOM[c]} · {dias[c]['fecha']} · ajuste sech²
 valores τp (fs): {", ".join(f"{v:.2f}" for v in p['valores'])}
-n = {p['n']}   media = {p['media']:.3f}   S = {p['S']:.3f}   CV = {p['CV']:.2f} %   EE = {p['EE']:.3f}
-τ0 = {p['tau0']:.0f}   ȳ − τ0 = {p['dif']:.3f}   ȳ/τ0 = {p['razon']:.4f}   d observado = {p['d_observado']:.1f}
+residuos (fs): {", ".join(f"{v - p['media']:+.2f}" for v in p['valores'])}
+n = {p['n']}   media = {p['media']:.3f}   S = {p['S']:.3f}   error estándar = {p['EE']:.3f}
+τ0 = {p['tau0']:.0f}   ȳ − τ0 = {p['dif']:.3f}   ȳ/τ0 = {p['razon']:.4f}
 t0 = {p['t0']:.3f}   g.l. = {p['gl']}   t crítico = {p['t_crit']:.4f}   P (dos colas) = {p['P']:.3e}
 IC 95 % de μ = ({p['IC'][0]:.3f}, {p['IC'][1]:.3f})
-Shapiro-Wilk W = {p['shapiro_W']:.4f}  P = {p['shapiro_P']:.4f}   Anderson-Darling A² = {p['AD_A2']:.4f} (ajustado {p['AD_A2_ajustado']:.4f})  P ≈ {p['AD_P']:.4f}
+Residuos: Shapiro-Wilk W = {p['shapiro_W']:.4f}  P = {p['shapiro_P']:.4f}   Anderson-Darling A² = {p['AD_A2']:.4f} (ajustado {p['AD_A2_ajustado']:.4f})  P ≈ {p['AD_P']:.4f}
 Durbin-Watson = {p['DW']:.3f}
 potencia para δ = 10 fs (n = 9) = {p['potencia_delta10']:.4f}   δ detectable (potencia 0,90) = {p['delta_det']:.2f} fs
 Wilcoxon frente a τ0: W = {wil[c].statistic:.0f}  P = {wil[c].pvalue:.4f}</div>""")

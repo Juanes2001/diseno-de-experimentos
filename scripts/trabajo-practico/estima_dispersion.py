@@ -142,9 +142,9 @@ def ac_gauss(tau, taup, a, b):
 
 
 def compara_formas(gdd, tod, gvm_l):
-    """Un paso por el cubo. Para cada forma supuesta: el pulso de fábrica se reinterpreta con esa forma
-    (misma traza de fábrica, τ_fab/0,65), se propaga y la traza simulada se ajusta con el modelo de la
-    misma forma, como hace analiza_medicion.py."""
+    """Un paso por el cubo. Para cada forma supuesta: el pulso de entrada tiene el ancho de la hoja de
+    fábrica (valor fijo, el mismo para las dos formas), se propaga y la traza simulada se ajusta con el
+    modelo de la misma forma, como hace analiza_medicion.py."""
     from scipy.optimize import curve_fit
     out = {}
     for forma, modelo, medido in (("sech2", ac_sech, MEDIDO), ("gauss", ac_gauss, MEDIDO_GAUSS)):
@@ -154,7 +154,7 @@ def compara_formas(gdd, tod, gvm_l):
                 tau0 = tfab
                 e0 = pulso_sech(tau0)
             else:
-                tau0 = tfab / F_SECH_FAB * F_GAUSS
+                tau0 = tfab
                 e0 = np.exp(-2 * np.log(2) * T**2 / tau0**2)
             e1 = propaga(e0, gdd, tod)
             real = fwhm(T, np.abs(e1) ** 2)
@@ -216,12 +216,11 @@ def main():
     gdd_aire_1m = gvd_aire * 1000
 
     # --- presupuesto por brazo. g_ag y g_e03 = GDD por reflexión (no publicados: escenarios)
-    def brazo(n_e03, pasos_cubo, g_ag, g_e03, l_lente=0.0, l_aire_m=1.0):
+    def brazo(n_e03, pasos_cubo, g_ag, g_e03, l_lente=0.0):  # el aire no se cuenta: ≈ 22 fs² por metro, despreciable
         partes = {"2 espejos de plata PF10-03-P01": 2 * g_ag,
                   f"cubo BS014, {pasos_cubo} paso(s) de 25,4 mm de N-BK7": pasos_cubo * gdd_cubo,
                   f"{n_e03} espejos BB1-E03": n_e03 * g_e03,
                   f"lente, {l_lente:g} mm de N-BK7": l_lente * gvd_bk7,
-                  f"aire, {l_aire_m:g} m": l_aire_m * gdd_aire_1m,
                   "BBO, hasta la mitad (0,5 mm)": gdd_bbo_medio}
         return partes, float(sum(partes.values()))
 

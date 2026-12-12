@@ -8,93 +8,92 @@
         "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
         "2 espejos BB1-E03": 0.0,
         "lente, 0 mm de N-BK7": 0.0,
-        "aire, 1 m": 21.895952912125875,
         "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
       },
-      "GDD_brazo_2_fs2": 1243.7361384236688,
-      "GDD_brazo_3_fs2": 1243.7361384236688,
-      "GDD_usado_fs2": 1243.7361384236688,
+      "GDD_brazo_2_fs2": 1221.8401855115428,
+      "GDD_brazo_3_fs2": 1221.8401855115428,
+      "GDD_usado_fs2": 1221.8401855115428,
       "resultados": {
         "sech2": {
           "5 A": {
             "tau_entrada_fs": 107.0,
-            "tau_real_en_cristal_fs": 120.10845865689427,
-            "ensanche_real_fs": 13.108458656894271,
-            "factor_real": 1.1225089594102269,
-            "tau_ajustado_sin_GVM_fs": 111.85564382591777,
-            "tau_ajustado_con_GVM_fs": 117.31618305363898,
+            "tau_real_en_cristal_fs": 119.74123684646572,
+            "ensanche_real_fs": 12.741236846465725,
+            "factor_real": 1.1190769798735114,
+            "tau_ajustado_sin_GVM_fs": 111.69703218308653,
+            "tau_ajustado_con_GVM_fs": 117.17550531493778,
             "tau_medido_fs": 213.05,
-            "medido_menos_estimado_fs": 95.73381694636103,
-            "razon_medido_sobre_estimado": 1.8160324897596598,
+            "medido_menos_estimado_fs": 95.87449468506223,
+            "razon_medido_sobre_estimado": 1.8182127691907632,
             "ensanche_medido_fs": 106.05000000000001,
-            "fraccion_del_ensanche_explicada": 0.09727659645109835
+            "fraccion_del_ensanche_explicada": 0.09595007369106817
           },
           "6 A": {
             "tau_entrada_fs": 76.0,
-            "tau_real_en_cristal_fs": 100.99367033327128,
-            "ensanche_real_fs": 24.993670333271282,
-            "factor_real": 1.328864083332517,
-            "tau_ajustado_sin_GVM_fs": 87.53322169165693,
-            "tau_ajustado_con_GVM_fs": 91.38191920526651,
+            "tau_real_en_cristal_fs": 100.42212513967108,
+            "ensanche_real_fs": 24.42212513967108,
+            "factor_real": 1.3213437518377773,
+            "tau_ajustado_sin_GVM_fs": 87.19484792831531,
+            "tau_ajustado_con_GVM_fs": 91.0826447304278,
             "tau_medido_fs": 157.38,
-            "medido_menos_estimado_fs": 65.99808079473348,
-            "razon_medido_sobre_estimado": 1.722222529015673,
+            "medido_menos_estimado_fs": 66.2973552695722,
+            "razon_medido_sobre_estimado": 1.7278813155435786,
             "ensanche_medido_fs": 81.38,
-            "fraccion_del_ensanche_explicada": 0.18901350706889303
+            "fraccion_del_ensanche_explicada": 0.1853360129076899
           },
           "7 A": {
             "tau_entrada_fs": 54.0,
-            "tau_real_en_cristal_fs": 93.9425583869111,
-            "ensanche_real_fs": 39.9425583869111,
-            "factor_real": 1.7396770071650205,
-            "tau_ajustado_sin_GVM_fs": 77.64331759682835,
-            "tau_ajustado_con_GVM_fs": 78.92952593736159,
+            "tau_real_en_cristal_fs": 93.17272735691995,
+            "ensanche_real_fs": 39.17272735691995,
+            "factor_real": 1.725420876979999,
+            "tau_ajustado_sin_GVM_fs": 77.04162277524145,
+            "tau_ajustado_con_GVM_fs": 78.39826458465572,
             "tau_medido_fs": 151.01,
-            "medido_menos_estimado_fs": 72.0804740626384,
-            "razon_medido_sobre_estimado": 1.9132257315195509,
+            "medido_menos_estimado_fs": 72.61173541534427,
+            "razon_medido_sobre_estimado": 1.9261905961826098,
             "ensanche_medido_fs": 97.00999999999999,
-            "fraccion_del_ensanche_explicada": 0.25697892936152555
+            "fraccion_del_ensanche_explicada": 0.2515025727724536
           }
         },
         "gauss": {
           "5 A": {
-            "tau_entrada_fs": 116.39953846153846,
-            "tau_real_en_cristal_fs": 120.11089511694938,
-            "ensanche_real_fs": 3.711356655410924,
-            "factor_real": 1.0318846337748775,
-            "tau_ajustado_sin_GVM_fs": 120.11046898325078,
-            "tau_ajustado_con_GVM_fs": 120.11042911220828,
+            "tau_entrada_fs": 107.0,
+            "tau_real_en_cristal_fs": 111.58701829521036,
+            "ensanche_real_fs": 4.587018295210356,
+            "factor_real": 1.042869329861779,
+            "tau_ajustado_sin_GVM_fs": 111.58583674787145,
+            "tau_ajustado_con_GVM_fs": 111.58577794463004,
             "tau_medido_fs": 237.15,
-            "medido_menos_estimado_fs": 117.03957088779173,
-            "razon_medido_sobre_estimado": 1.974433042599925,
-            "ensanche_medido_fs": 120.75046153846155,
-            "fraccion_del_ensanche_explicada": 0.030731896204701698
+            "medido_menos_estimado_fs": 125.56422205536997,
+            "razon_medido_sobre_estimado": 2.1252708397809994,
+            "ensanche_medido_fs": 130.15,
+            "fraccion_del_ensanche_explicada": 0.03523455969750317
           },
           "6 A": {
-            "tau_entrada_fs": 82.67630769230769,
-            "tau_real_en_cristal_fs": 92.60306960120502,
-            "ensanche_real_fs": 9.926761908897333,
-            "factor_real": 1.1200677943412916,
-            "tau_ajustado_sin_GVM_fs": 92.60163370138429,
-            "tau_ajustado_con_GVM_fs": 92.6015217593341,
+            "tau_entrada_fs": 76.0,
+            "tau_real_en_cristal_fs": 88.10737850709015,
+            "ensanche_real_fs": 12.107378507090147,
+            "factor_real": 1.1593076119353967,
+            "tau_ajustado_sin_GVM_fs": 88.10735168677631,
+            "tau_ajustado_con_GVM_fs": 88.10725640433002,
             "tau_medido_fs": 175.69,
-            "medido_menos_estimado_fs": 83.08847824066589,
-            "razon_medido_sobre_estimado": 1.897269036858897,
-            "ensanche_medido_fs": 93.01369230769231,
-            "fraccion_del_ensanche_explicada": 0.1067070215231698
+            "medido_menos_estimado_fs": 87.58274359566998,
+            "razon_medido_sobre_estimado": 1.9940468829689462,
+            "ensanche_medido_fs": 99.69,
+            "fraccion_del_ensanche_explicada": 0.12144905611726368
           },
           "7 A": {
-            "tau_entrada_fs": 58.74369230769231,
-            "tau_real_en_cristal_fs": 83.04383274417165,
-            "ensanche_real_fs": 24.300140436479346,
-            "factor_real": 1.4136638246911373,
-            "tau_ajustado_sin_GVM_fs": 83.04567353400313,
-            "tau_ajustado_con_GVM_fs": 83.04646213599587,
+            "tau_entrada_fs": 54.0,
+            "tau_real_en_cristal_fs": 82.7691337049864,
+            "ensanche_real_fs": 28.7691337049864,
+            "factor_real": 1.532761735277526,
+            "tau_ajustado_sin_GVM_fs": 82.77258617400143,
+            "tau_ajustado_con_GVM_fs": 82.77419255270233,
             "tau_medido_fs": 169.34,
-            "medido_menos_estimado_fs": 86.29353786400414,
-            "razon_medido_sobre_estimado": 2.0390995070047766,
-            "ensanche_medido_fs": 110.5963076923077,
-            "fraccion_del_ensanche_explicada": 0.2197430487093367
+            "medido_menos_estimado_fs": 86.56580744729767,
+            "razon_medido_sobre_estimado": 2.0458067276486114,
+            "ensanche_medido_fs": 115.34,
+            "fraccion_del_ensanche_explicada": 0.2494727982720854
           }
         }
       }
@@ -106,93 +105,92 @@
         "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
         "2 espejos BB1-E03": 600.0,
         "lente, 0 mm de N-BK7": 0.0,
-        "aire, 1 m": 21.895952912125875,
         "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
       },
-      "GDD_brazo_2_fs2": 1843.7361384236688,
-      "GDD_brazo_3_fs2": 2143.7361384236688,
-      "GDD_usado_fs2": 1993.7361384236688,
+      "GDD_brazo_2_fs2": 1821.8401855115428,
+      "GDD_brazo_3_fs2": 2121.840185511543,
+      "GDD_usado_fs2": 1971.840185511543,
       "resultados": {
         "sech2": {
           "5 A": {
             "tau_entrada_fs": 107.0,
-            "tau_real_en_cristal_fs": 133.47642447692567,
-            "ensanche_real_fs": 26.476424476925672,
-            "factor_real": 1.2474432194105203,
-            "tau_ajustado_sin_GVM_fs": 118.40375170162818,
-            "tau_ajustado_con_GVM_fs": 123.1600666540771,
+            "tau_real_en_cristal_fs": 133.07437094015563,
+            "ensanche_real_fs": 26.07437094015563,
+            "factor_real": 1.2436857097210807,
+            "tau_ajustado_sin_GVM_fs": 118.18619996493652,
+            "tau_ajustado_con_GVM_fs": 122.96498931762731,
             "tau_medido_fs": 213.05,
-            "medido_menos_estimado_fs": 89.88993334592291,
-            "razon_medido_sobre_estimado": 1.7298626558752936,
+            "medido_menos_estimado_fs": 90.0850106823727,
+            "razon_medido_sobre_estimado": 1.7326069898617784,
             "ensanche_medido_fs": 106.05000000000001,
-            "fraccion_del_ensanche_explicada": 0.15238158089653087
+            "fraccion_del_ensanche_explicada": 0.15054209634726368
           },
           "6 A": {
             "tau_entrada_fs": 76.0,
-            "tau_real_en_cristal_fs": 120.37237539897961,
-            "ensanche_real_fs": 44.372375398979614,
-            "factor_real": 1.5838470447234159,
-            "tau_ajustado_sin_GVM_fs": 100.4536147121412,
-            "tau_ajustado_con_GVM_fs": 102.87330413071778,
+            "tau_real_en_cristal_fs": 119.81414829406056,
+            "ensanche_real_fs": 43.81414829406056,
+            "factor_real": 1.576501951237639,
+            "tau_ajustado_sin_GVM_fs": 100.04791877827405,
+            "tau_ajustado_con_GVM_fs": 102.51126158900482,
             "tau_medido_fs": 157.38,
-            "medido_menos_estimado_fs": 54.50669586928221,
-            "razon_medido_sobre_estimado": 1.5298429590637268,
+            "medido_menos_estimado_fs": 54.86873841099518,
+            "razon_medido_sobre_estimado": 1.535245957960977,
             "ensanche_medido_fs": 81.38,
-            "fraccion_del_ensanche_explicada": 0.33022000652147687
+            "fraccion_del_ensanche_explicada": 0.32577121638000517
           },
           "7 A": {
             "tau_entrada_fs": 54.0,
-            "tau_real_en_cristal_fs": 119.70403055397077,
-            "ensanche_real_fs": 65.70403055397077,
-            "factor_real": 2.216741306555014,
-            "tau_ajustado_sin_GVM_fs": 99.49431323301614,
-            "tau_ajustado_con_GVM_fs": 98.23451670688513,
+            "tau_real_en_cristal_fs": 118.96569216913736,
+            "ensanche_real_fs": 64.96569216913736,
+            "factor_real": 2.2030683735025436,
+            "tau_ajustado_sin_GVM_fs": 98.82937590644171,
+            "tau_ajustado_con_GVM_fs": 97.64687405093268,
             "tau_medido_fs": 151.01,
-            "medido_menos_estimado_fs": 52.77548329311486,
-            "razon_medido_sobre_estimado": 1.5372397102597635,
+            "medido_menos_estimado_fs": 53.36312594906731,
+            "razon_medido_sobre_estimado": 1.546490878153796,
             "ensanche_medido_fs": 97.00999999999999,
-            "fraccion_del_ensanche_explicada": 0.4559789372939402
+            "fraccion_del_ensanche_explicada": 0.44992139007249443
           }
         },
         "gauss": {
           "5 A": {
-            "tau_entrada_fs": 116.39953846153846,
-            "tau_real_en_cristal_fs": 125.7153157816089,
-            "ensanche_real_fs": 9.315777320070438,
-            "factor_real": 1.0800327685418496,
-            "tau_ajustado_sin_GVM_fs": 125.7145968206066,
-            "tau_ajustado_con_GVM_fs": 125.71457086312846,
+            "tau_entrada_fs": 107.0,
+            "tau_real_en_cristal_fs": 118.5746686506246,
+            "ensanche_real_fs": 11.574668650624602,
+            "factor_real": 1.1081744733703234,
+            "tau_ajustado_sin_GVM_fs": 118.573393394827,
+            "tau_ajustado_con_GVM_fs": 118.57336247490439,
             "tau_medido_fs": 237.15,
-            "medido_menos_estimado_fs": 111.43542913687155,
-            "razon_medido_sobre_estimado": 1.8864161757207658,
-            "ensanche_medido_fs": 120.75046153846155,
-            "fraccion_del_ensanche_explicada": 0.07714283061868853
+            "medido_menos_estimado_fs": 118.57663752509562,
+            "razon_medido_sobre_estimado": 2.0000276204547367,
+            "ensanche_medido_fs": 130.15,
+            "fraccion_del_ensanche_explicada": 0.0889232614283856
           },
           "6 A": {
-            "tau_entrada_fs": 82.67630769230769,
-            "tau_real_en_cristal_fs": 106.32868349184398,
-            "ensanche_real_fs": 23.652375799536287,
-            "factor_real": 1.2860840845428434,
-            "tau_ajustado_sin_GVM_fs": 106.32841383361043,
-            "tau_ajustado_con_GVM_fs": 106.3284747457777,
+            "tau_entrada_fs": 76.0,
+            "tau_real_en_cristal_fs": 104.6459477820705,
+            "ensanche_real_fs": 28.645947782070493,
+            "factor_real": 1.3769203655535591,
+            "tau_ajustado_sin_GVM_fs": 104.64547392745438,
+            "tau_ajustado_con_GVM_fs": 104.64565530059669,
             "tau_medido_fs": 175.69,
-            "medido_menos_estimado_fs": 69.3615252542223,
-            "razon_medido_sobre_estimado": 1.652332551746461,
-            "ensanche_medido_fs": 93.01369230769231,
-            "fraccion_del_ensanche_explicada": 0.2542869384781315
+            "medido_menos_estimado_fs": 71.04434469940331,
+            "razon_medido_sobre_estimado": 1.6789039114459845,
+            "ensanche_medido_fs": 99.69,
+            "fraccion_del_ensanche_explicada": 0.28734732972812405
           },
           "7 A": {
-            "tau_entrada_fs": 58.74369230769231,
-            "tau_real_en_cristal_fs": 110.92912899127586,
-            "ensanche_real_fs": 52.18543668358355,
-            "factor_real": 1.8883581306098804,
-            "tau_ajustado_sin_GVM_fs": 110.92955597340784,
-            "tau_ajustado_con_GVM_fs": 110.93091405423806,
+            "tau_entrada_fs": 54.0,
+            "tau_real_en_cristal_fs": 114.7404458723602,
+            "ensanche_real_fs": 60.7404458723602,
+            "factor_real": 2.124823071710374,
+            "tau_ajustado_sin_GVM_fs": 114.74098326701146,
+            "tau_ajustado_con_GVM_fs": 114.74313595119438,
             "tau_medido_fs": 169.34,
-            "medido_menos_estimado_fs": 58.409085945761944,
-            "razon_medido_sobre_estimado": 1.5265356951553077,
-            "ensanche_medido_fs": 110.5963076923077,
-            "fraccion_del_ensanche_explicada": 0.47187128427231867
+            "medido_menos_estimado_fs": 54.59686404880563,
+            "razon_medido_sobre_estimado": 1.4758181271255149,
+            "ensanche_medido_fs": 115.34,
+            "fraccion_del_ensanche_explicada": 0.5266441473139793
           }
         }
       }
@@ -204,93 +202,92 @@
         "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
         "2 espejos BB1-E03": -600.0,
         "lente, 0 mm de N-BK7": 0.0,
-        "aire, 1 m": 21.895952912125875,
         "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
       },
-      "GDD_brazo_2_fs2": 643.7361384236688,
-      "GDD_brazo_3_fs2": 343.7361384236687,
-      "GDD_usado_fs2": 493.73613842366876,
+      "GDD_brazo_2_fs2": 621.8401855115428,
+      "GDD_brazo_3_fs2": 321.84018551154287,
+      "GDD_usado_fs2": 471.8401855115428,
       "resultados": {
         "sech2": {
           "5 A": {
             "tau_entrada_fs": 107.0,
-            "tau_real_en_cristal_fs": 109.55550379249117,
-            "ensanche_real_fs": 2.555503792491166,
-            "factor_real": 1.0238832130139361,
-            "tau_ajustado_sin_GVM_fs": 107.81173600857889,
-            "tau_ajustado_con_GVM_fs": 113.74748614610347,
+            "tau_real_en_cristal_fs": 109.34500242293711,
+            "ensanche_real_fs": 2.345002422937114,
+            "factor_real": 1.0219159104947393,
+            "tau_ajustado_sin_GVM_fs": 107.74191574056681,
+            "tau_ajustado_con_GVM_fs": 113.686249420692,
             "tau_medido_fs": 213.05,
-            "medido_menos_estimado_fs": 99.30251385389654,
-            "razon_medido_sobre_estimado": 1.87300842610576,
+            "medido_menos_estimado_fs": 99.36375057930802,
+            "razon_medido_sobre_estimado": 1.8740173159518696,
             "ensanche_medido_fs": 106.05000000000001,
-            "fraccion_del_ensanche_explicada": 0.06362551764359706
+            "fraccion_del_ensanche_explicada": 0.06304808506074486
           },
           "6 A": {
             "tau_entrada_fs": 76.0,
-            "tau_real_en_cristal_fs": 82.2695070277437,
-            "ensanche_real_fs": 6.2695070277437,
-            "factor_real": 1.0824935135229434,
-            "tau_ajustado_sin_GVM_fs": 78.17090654120186,
-            "tau_ajustado_con_GVM_fs": 83.17353010228538,
+            "tau_real_en_cristal_fs": 81.80231075731815,
+            "ensanche_real_fs": 5.802310757318153,
+            "factor_real": 1.0763461941752388,
+            "tau_ajustado_sin_GVM_fs": 77.99027570878434,
+            "tau_ajustado_con_GVM_fs": 83.01735558455603,
             "tau_medido_fs": 157.38,
-            "medido_menos_estimado_fs": 74.20646989771461,
-            "razon_medido_sobre_estimado": 1.892188534098009,
+            "medido_menos_estimado_fs": 74.36264441544397,
+            "razon_medido_sobre_estimado": 1.8957481708713675,
             "ensanche_medido_fs": 81.38,
-            "fraccion_del_ensanche_explicada": 0.0881485635572055
+            "fraccion_del_ensanche_explicada": 0.08622948617050909
           },
           "7 A": {
             "tau_entrada_fs": 54.0,
-            "tau_real_en_cristal_fs": 66.83105757664298,
-            "ensanche_real_fs": 12.831057576642976,
-            "factor_real": 1.2376121773452402,
-            "tau_ajustado_sin_GVM_fs": 59.397792754825936,
-            "tau_ajustado_con_GVM_fs": 62.891466372628486,
+            "tau_real_en_cristal_fs": 66.03623598543396,
+            "ensanche_real_fs": 12.036235985433962,
+            "factor_real": 1.2228932589895178,
+            "tau_ajustado_sin_GVM_fs": 58.983924163189705,
+            "tau_ajustado_con_GVM_fs": 62.53219677216294,
             "tau_medido_fs": 151.01,
-            "medido_menos_estimado_fs": 88.1185336273715,
-            "razon_medido_sobre_estimado": 2.4011206720045934,
+            "medido_menos_estimado_fs": 88.47780322783706,
+            "razon_medido_sobre_estimado": 2.4149159600166827,
             "ensanche_medido_fs": 97.00999999999999,
-            "fraccion_del_ensanche_explicada": 0.09165515279485091
+            "fraccion_del_ensanche_explicada": 0.08795172427752748
           }
         },
         "gauss": {
           "5 A": {
-            "tau_entrada_fs": 116.39953846153846,
-            "tau_real_en_cristal_fs": 116.9940123134291,
-            "ensanche_real_fs": 0.5944738518906405,
-            "factor_real": 1.0051071839265675,
-            "tau_ajustado_sin_GVM_fs": 116.9922307087451,
-            "tau_ajustado_con_GVM_fs": 116.99218172763476,
+            "tau_entrada_fs": 107.0,
+            "tau_real_en_cristal_fs": 107.69746608125561,
+            "ensanche_real_fs": 0.6974660812556124,
+            "factor_real": 1.0065183745911739,
+            "tau_ajustado_sin_GVM_fs": 107.69637174563394,
+            "tau_ajustado_con_GVM_fs": 107.69629362549605,
             "tau_medido_fs": 237.15,
-            "medido_menos_estimado_fs": 120.15781827236525,
-            "razon_medido_sobre_estimado": 2.0270585307324236,
-            "ensanche_medido_fs": 120.75046153846155,
-            "fraccion_del_ensanche_explicada": 0.004908000007167954
+            "medido_menos_estimado_fs": 129.45370637450395,
+            "razon_medido_sobre_estimado": 2.202025640962792,
+            "ensanche_medido_fs": 130.15,
+            "fraccion_del_ensanche_explicada": 0.0053499318132620355
           },
           "6 A": {
-            "tau_entrada_fs": 82.67630769230769,
-            "tau_real_en_cristal_fs": 84.32017345775495,
-            "ensanche_real_fs": 1.6438657654472593,
-            "factor_real": 1.019883154090107,
-            "tau_ajustado_sin_GVM_fs": 84.31840114214721,
-            "tau_ajustado_con_GVM_fs": 84.31810960829009,
+            "tau_entrada_fs": 76.0,
+            "tau_real_en_cristal_fs": 77.92755799939161,
+            "ensanche_real_fs": 1.9275579993916097,
+            "factor_real": 1.0253626052551528,
+            "tau_ajustado_sin_GVM_fs": 77.92553040650547,
+            "tau_ajustado_con_GVM_fs": 77.92509138220177,
             "tau_medido_fs": 175.69,
-            "medido_menos_estimado_fs": 91.37189039170991,
-            "razon_medido_sobre_estimado": 2.083656770961648,
-            "ensanche_medido_fs": 93.01369230769231,
-            "fraccion_del_ensanche_explicada": 0.017651185274435342
+            "medido_menos_estimado_fs": 97.76490861779823,
+            "razon_medido_sobre_estimado": 2.2546011417335072,
+            "ensanche_medido_fs": 99.69,
+            "fraccion_del_ensanche_explicada": 0.019310777231435157
           },
           "7 A": {
-            "tau_entrada_fs": 58.74369230769231,
-            "tau_real_en_cristal_fs": 63.20098252451646,
-            "ensanche_real_fs": 4.4572902168241555,
-            "factor_real": 1.0758769161713126,
-            "tau_ajustado_sin_GVM_fs": 63.19839229109743,
-            "tau_ajustado_con_GVM_fs": 63.19727648689261,
+            "tau_entrada_fs": 54.0,
+            "tau_real_en_cristal_fs": 59.18846225319558,
+            "ensanche_real_fs": 5.188462253195581,
+            "factor_real": 1.0960826343184367,
+            "tau_ajustado_sin_GVM_fs": 59.18706084456855,
+            "tau_ajustado_con_GVM_fs": 59.18564260392122,
             "tau_medido_fs": 169.34,
-            "medido_menos_estimado_fs": 106.1427235131074,
-            "razon_medido_sobre_estimado": 2.679545850921627,
-            "ensanche_medido_fs": 110.5963076923077,
-            "fraccion_del_ensanche_explicada": 0.040268832406147904
+            "medido_menos_estimado_fs": 110.15435739607878,
+            "razon_medido_sobre_estimado": 2.861166873412991,
+            "ensanche_medido_fs": 115.34,
+            "fraccion_del_ensanche_explicada": 0.04495962028716158
           }
         }
       }
@@ -302,93 +299,92 @@
         "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
         "2 espejos BB1-E03": 0.0,
         "lente, 3.6 mm de N-BK7": 167.65811984368364,
-        "aire, 1 m": 21.895952912125875,
         "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
       },
-      "GDD_brazo_2_fs2": 1411.3942582673524,
-      "GDD_brazo_3_fs2": 1411.3942582673524,
-      "GDD_usado_fs2": 1411.3942582673524,
+      "GDD_brazo_2_fs2": 1389.4983053552264,
+      "GDD_brazo_3_fs2": 1389.4983053552264,
+      "GDD_usado_fs2": 1389.4983053552264,
       "resultados": {
         "sech2": {
           "5 A": {
             "tau_entrada_fs": 107.0,
-            "tau_real_en_cristal_fs": 122.98470469993678,
-            "ensanche_real_fs": 15.984704699936785,
-            "factor_real": 1.149389763550811,
-            "tau_ajustado_sin_GVM_fs": 113.13855073894885,
-            "tau_ajustado_con_GVM_fs": 118.45581177604483,
+            "tau_real_en_cristal_fs": 122.60348358746772,
+            "ensanche_real_fs": 15.603483587467721,
+            "factor_real": 1.1458269494155862,
+            "tau_ajustado_sin_GVM_fs": 112.96435648650883,
+            "tau_ajustado_con_GVM_fs": 118.30089483919318,
             "tau_medido_fs": 213.05,
-            "medido_menos_estimado_fs": 94.59418822395519,
-            "razon_medido_sobre_estimado": 1.7985609722788194,
+            "medido_menos_estimado_fs": 94.74910516080683,
+            "razon_medido_sobre_estimado": 1.800916216987197,
             "ensanche_medido_fs": 106.05000000000001,
-            "fraccion_del_ensanche_explicada": 0.10802274187689603
+            "fraccion_del_ensanche_explicada": 0.10656195039314639
           },
           "6 A": {
             "tau_entrada_fs": 76.0,
-            "tau_real_en_cristal_fs": 105.36287773761221,
-            "ensanche_real_fs": 29.36287773761221,
-            "factor_real": 1.3863536544422659,
-            "tau_ajustado_sin_GVM_fs": 90.21243745105207,
-            "tau_ajustado_con_GVM_fs": 93.75577257206467,
+            "tau_real_en_cristal_fs": 104.79288596990713,
+            "ensanche_real_fs": 28.792885969907132,
+            "factor_real": 1.378853762761936,
+            "tau_ajustado_sin_GVM_fs": 89.85420047731928,
+            "tau_ajustado_con_GVM_fs": 93.43799292042945,
             "tau_medido_fs": 157.38,
-            "medido_menos_estimado_fs": 63.624227427935324,
-            "razon_medido_sobre_estimado": 1.6786166406877085,
+            "medido_menos_estimado_fs": 63.942007079570544,
+            "razon_medido_sobre_estimado": 1.6843255626651004,
             "ensanche_medido_fs": 81.38,
-            "fraccion_del_ensanche_explicada": 0.21818349191527
+            "fraccion_del_ensanche_explicada": 0.21427860555946734
           },
           "7 A": {
             "tau_entrada_fs": 54.0,
-            "tau_real_en_cristal_fs": 99.80029816682105,
-            "ensanche_real_fs": 45.80029816682105,
-            "factor_real": 1.8481536697559453,
-            "tau_ajustado_sin_GVM_fs": 82.33230157659433,
-            "tau_ajustado_con_GVM_fs": 83.0711911661617,
+            "tau_real_en_cristal_fs": 99.03967620046839,
+            "ensanche_real_fs": 45.03967620046839,
+            "factor_real": 1.8340680777864518,
+            "tau_ajustado_sin_GVM_fs": 81.71213292760937,
+            "tau_ajustado_con_GVM_fs": 82.5233732667176,
             "tau_medido_fs": 151.01,
-            "medido_menos_estimado_fs": 67.9388088338383,
-            "razon_medido_sobre_estimado": 1.817838385126137,
+            "medido_menos_estimado_fs": 68.48662673328239,
+            "razon_medido_sobre_estimado": 1.8299058075574772,
             "ensanche_medido_fs": 97.00999999999999,
-            "fraccion_del_ensanche_explicada": 0.2996721076812875
+            "fraccion_del_ensanche_explicada": 0.2940250826380538
           }
         },
         "gauss": {
           "5 A": {
-            "tau_entrada_fs": 116.39953846153846,
-            "tau_real_en_cristal_fs": 121.15893068335231,
-            "ensanche_real_fs": 4.7593922218138545,
-            "factor_real": 1.0408884114552266,
-            "tau_ajustado_sin_GVM_fs": 121.15732084334785,
-            "tau_ajustado_con_GVM_fs": 121.15727255113359,
+            "tau_entrada_fs": 107.0,
+            "tau_real_en_cristal_fs": 112.89711276859802,
+            "ensanche_real_fs": 5.897112768598021,
+            "factor_real": 1.0551132034448414,
+            "tau_ajustado_sin_GVM_fs": 112.89537001734189,
+            "tau_ajustado_con_GVM_fs": 112.89530097546799,
             "tau_medido_fs": 237.15,
-            "medido_menos_estimado_fs": 115.99272744886642,
-            "razon_medido_sobre_estimado": 1.9573732142237892,
-            "ensanche_medido_fs": 120.75046153846155,
-            "fraccion_del_ensanche_explicada": 0.03940137394903202
+            "medido_menos_estimado_fs": 124.25469902453202,
+            "razon_medido_sobre_estimado": 2.1006188738673224,
+            "ensanche_medido_fs": 130.15,
+            "fraccion_del_ensanche_explicada": 0.04529620419107176
           },
           "6 A": {
-            "tau_entrada_fs": 82.67630769230769,
-            "tau_real_en_cristal_fs": 95.26764081319314,
-            "ensanche_real_fs": 12.591333120885452,
-            "factor_real": 1.152296751903169,
-            "tau_ajustado_sin_GVM_fs": 95.26641820643958,
-            "tau_ajustado_con_GVM_fs": 95.26632870060723,
+            "tau_entrada_fs": 76.0,
+            "tau_real_en_cristal_fs": 91.35465347258409,
+            "ensanche_real_fs": 15.35465347258409,
+            "factor_real": 1.2020349141129485,
+            "tau_ajustado_sin_GVM_fs": 91.35410300846002,
+            "tau_ajustado_con_GVM_fs": 91.35407622599206,
             "tau_medido_fs": 175.69,
-            "medido_menos_estimado_fs": 80.42367129939277,
-            "razon_medido_sobre_estimado": 1.8441982849170102,
-            "ensanche_medido_fs": 93.01369230769231,
-            "fraccion_del_ensanche_explicada": 0.13535664154317567
+            "medido_menos_estimado_fs": 84.33592377400794,
+            "razon_medido_sobre_estimado": 1.9231763623264868,
+            "ensanche_medido_fs": 99.69,
+            "fraccion_del_ensanche_explicada": 0.15401821873800842
           },
           "7 A": {
-            "tau_entrada_fs": 58.74369230769231,
-            "tau_real_en_cristal_fs": 88.81219829244071,
-            "ensanche_real_fs": 30.068505984748406,
-            "factor_real": 1.5118593129497757,
-            "tau_ajustado_sin_GVM_fs": 88.81505320323302,
-            "tau_ajustado_con_GVM_fs": 88.81636580535263,
+            "tau_entrada_fs": 54.0,
+            "tau_real_en_cristal_fs": 89.46758421931851,
+            "ensanche_real_fs": 35.46758421931851,
+            "factor_real": 1.656807115172565,
+            "tau_ajustado_sin_GVM_fs": 89.47222261876061,
+            "tau_ajustado_con_GVM_fs": 89.47464785954149,
             "tau_medido_fs": 169.34,
-            "medido_menos_estimado_fs": 80.52363419464737,
-            "razon_medido_sobre_estimado": 1.9066305907080305,
-            "ensanche_medido_fs": 110.5963076923077,
-            "fraccion_del_ensanche_explicada": 0.2719139013331814
+            "medido_menos_estimado_fs": 79.86535214045851,
+            "razon_medido_sobre_estimado": 1.8926031457070636,
+            "ensanche_medido_fs": 115.34,
+            "fraccion_del_ensanche_explicada": 0.3075658735871466
           }
         }
       }
@@ -400,93 +396,92 @@
         "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
         "2 espejos BB1-E03": 0.0,
         "lente, 4.1 mm de N-BK7": 190.94396982197298,
-        "aire, 1 m": 21.895952912125875,
         "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
       },
-      "GDD_brazo_2_fs2": 1434.6801082456418,
-      "GDD_brazo_3_fs2": 1434.6801082456418,
-      "GDD_usado_fs2": 1434.6801082456418,
+      "GDD_brazo_2_fs2": 1412.7841553335159,
+      "GDD_brazo_3_fs2": 1412.7841553335159,
+      "GDD_usado_fs2": 1412.7841553335159,
       "resultados": {
         "sech2": {
           "5 A": {
             "tau_entrada_fs": 107.0,
-            "tau_real_en_cristal_fs": 123.39111524174855,
-            "ensanche_real_fs": 16.39111524174855,
-            "factor_real": 1.1531879929135378,
-            "tau_ajustado_sin_GVM_fs": 113.32591045760967,
-            "tau_ajustado_con_GVM_fs": 118.62249959873672,
+            "tau_real_en_cristal_fs": 123.00889973448871,
+            "ensanche_real_fs": 16.008899734488708,
+            "factor_real": 1.1496158853690532,
+            "tau_ajustado_sin_GVM_fs": 113.14967771750835,
+            "tau_ajustado_con_GVM_fs": 118.46570375734154,
             "tau_medido_fs": 213.05,
-            "medido_menos_estimado_fs": 94.42750040126329,
-            "razon_medido_sobre_estimado": 1.7960336421899923,
+            "medido_menos_estimado_fs": 94.58429624265847,
+            "razon_medido_sobre_estimado": 1.7984107909948317,
             "ensanche_medido_fs": 106.05000000000001,
-            "fraccion_del_ensanche_explicada": 0.10959452709794175
+            "fraccion_del_ensanche_explicada": 0.10811601845678022
           },
           "6 A": {
             "tau_entrada_fs": 76.0,
-            "tau_real_en_cristal_fs": 105.96819732184719,
-            "ensanche_real_fs": 29.968197321847185,
-            "factor_real": 1.3943183858137786,
-            "tau_ajustado_sin_GVM_fs": 90.59596171800095,
-            "tau_ajustado_con_GVM_fs": 94.0961221642609,
+            "tau_real_en_cristal_fs": 105.39891147330506,
+            "ensanche_real_fs": 29.398911473305063,
+            "factor_real": 1.3868277825434876,
+            "tau_ajustado_sin_GVM_fs": 90.23524906971667,
+            "tau_ajustado_con_GVM_fs": 93.77601585972134,
             "tau_medido_fs": 157.38,
-            "medido_menos_estimado_fs": 63.28387783573909,
-            "razon_medido_sobre_estimado": 1.6725450143977905,
+            "medido_menos_estimado_fs": 63.603984140278655,
+            "razon_medido_sobre_estimado": 1.678254280235399,
             "ensanche_medido_fs": 81.38,
-            "fraccion_del_ensanche_explicada": 0.22236571841067715
+            "fraccion_del_ensanche_explicada": 0.21843224207079553
           },
           "7 A": {
             "tau_entrada_fs": 54.0,
-            "tau_real_en_cristal_fs": 100.60891674215196,
-            "ensanche_real_fs": 46.60891674215196,
-            "factor_real": 1.8631280878176288,
-            "tau_ajustado_sin_GVM_fs": 82.99413300478061,
-            "tau_ajustado_con_GVM_fs": 83.65588607423918,
+            "tau_real_en_cristal_fs": 99.8483362805813,
+            "ensanche_real_fs": 45.84833628058129,
+            "factor_real": 1.849043264455209,
+            "tau_ajustado_sin_GVM_fs": 82.3716597181398,
+            "tau_ajustado_con_GVM_fs": 83.10602071127751,
             "tau_medido_fs": 151.01,
-            "medido_menos_estimado_fs": 67.35411392576081,
-            "razon_medido_sobre_estimado": 1.80513299286542,
+            "medido_menos_estimado_fs": 67.90397928872248,
+            "razon_medido_sobre_estimado": 1.8170765331747847,
             "ensanche_medido_fs": 97.00999999999999,
-            "fraccion_del_ensanche_explicada": 0.30569926888196247
+            "fraccion_del_ensanche_explicada": 0.30003113814325855
           }
         },
         "gauss": {
           "5 A": {
-            "tau_entrada_fs": 116.39953846153846,
-            "tau_real_en_cristal_fs": 121.31388428194214,
-            "ensanche_real_fs": 4.914345820403682,
-            "factor_real": 1.0422196332163938,
-            "tau_ajustado_sin_GVM_fs": 121.31240036559927,
-            "tau_ajustado_con_GVM_fs": 121.3123509455808,
+            "tau_entrada_fs": 107.0,
+            "tau_real_en_cristal_fs": 113.09097868612665,
+            "ensanche_real_fs": 6.090978686126647,
+            "factor_real": 1.0569250344497818,
+            "tau_ajustado_sin_GVM_fs": 113.08925005577248,
+            "tau_ajustado_con_GVM_fs": 113.08917974349833,
             "tau_medido_fs": 237.15,
-            "medido_menos_estimado_fs": 115.8376490544192,
-            "razon_medido_sobre_estimado": 1.954871026334182,
-            "ensanche_medido_fs": 120.75046153846155,
-            "fraccion_del_ensanche_explicada": 0.04068566216185861
+            "medido_menos_estimado_fs": 124.06082025650167,
+            "razon_medido_sobre_estimado": 2.097017597420801,
+            "ensanche_medido_fs": 130.15,
+            "fraccion_del_ensanche_explicada": 0.04678586049556922
           },
           "6 A": {
-            "tau_entrada_fs": 82.67630769230769,
-            "tau_real_en_cristal_fs": 95.65722768993508,
-            "ensanche_real_fs": 12.980919997627396,
-            "factor_real": 1.1570089468186926,
-            "tau_ajustado_sin_GVM_fs": 95.65679310689167,
-            "tau_ajustado_con_GVM_fs": 95.6567084040826,
+            "tau_entrada_fs": 76.0,
+            "tau_real_en_cristal_fs": 91.82756283636519,
+            "ensanche_real_fs": 15.827562836365189,
+            "factor_real": 1.2082574057416473,
+            "tau_ajustado_sin_GVM_fs": 91.82818117498043,
+            "tau_ajustado_con_GVM_fs": 91.82816677815107,
             "tau_medido_fs": 175.69,
-            "medido_menos_estimado_fs": 80.0332915959174,
-            "razon_medido_sobre_estimado": 1.8366720215568448,
-            "ensanche_medido_fs": 93.01369230769231,
-            "fraccion_del_ensanche_explicada": 0.13955365484078752
+            "medido_menos_estimado_fs": 83.86183322184893,
+            "razon_medido_sobre_estimado": 1.913247385461281,
+            "ensanche_medido_fs": 99.69,
+            "fraccion_del_ensanche_explicada": 0.15877386676849306
           },
           "7 A": {
-            "tau_entrada_fs": 58.74369230769231,
-            "tau_real_en_cristal_fs": 89.63840252100408,
-            "ensanche_real_fs": 30.894710213311775,
-            "factor_real": 1.5259238736899452,
-            "tau_ajustado_sin_GVM_fs": 89.64222401139848,
-            "tau_ajustado_con_GVM_fs": 89.64361604665766,
+            "tau_entrada_fs": 54.0,
+            "tau_real_en_cristal_fs": 90.42338515490752,
+            "ensanche_real_fs": 36.42338515490752,
+            "factor_real": 1.6745071324982874,
+            "tau_ajustado_sin_GVM_fs": 90.42826483755132,
+            "tau_ajustado_con_GVM_fs": 90.4308108005032,
             "tau_medido_fs": 169.34,
-            "medido_menos_estimado_fs": 79.69638395334235,
-            "razon_medido_sobre_estimado": 1.8890358005177081,
-            "ensanche_medido_fs": 110.5963076923077,
-            "fraccion_del_ensanche_explicada": 0.2793938096462738
+            "medido_menos_estimado_fs": 78.90918919949681,
+            "razon_medido_sobre_estimado": 1.8725918578080218,
+            "ensanche_medido_fs": 115.34,
+            "fraccion_del_ensanche_explicada": 0.3158558245231766
           }
         }
       }
@@ -498,93 +493,92 @@
         "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
         "2 espejos BB1-E03": 0.0,
         "lente, 5.3 mm de N-BK7": 246.83000976986753,
-        "aire, 1 m": 21.895952912125875,
         "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
       },
-      "GDD_brazo_2_fs2": 1490.5661481935363,
-      "GDD_brazo_3_fs2": 1490.5661481935363,
-      "GDD_usado_fs2": 1490.5661481935363,
+      "GDD_brazo_2_fs2": 1468.6701952814103,
+      "GDD_brazo_3_fs2": 1468.6701952814103,
+      "GDD_usado_fs2": 1468.6701952814103,
       "resultados": {
         "sech2": {
           "5 A": {
             "tau_entrada_fs": 107.0,
-            "tau_real_en_cristal_fs": 124.37292770223492,
-            "ensanche_real_fs": 17.372927702234918,
-            "factor_real": 1.162363810301261,
-            "tau_ajustado_sin_GVM_fs": 113.784275312288,
-            "tau_ajustado_con_GVM_fs": 119.03054116673272,
+            "tau_real_en_cristal_fs": 123.98664308043553,
+            "ensanche_real_fs": 16.986643080435528,
+            "factor_real": 1.1587536736489301,
+            "tau_ajustado_sin_GVM_fs": 113.60325054621458,
+            "tau_ajustado_con_GVM_fs": 118.86934087279168,
             "tau_medido_fs": 213.05,
-            "medido_menos_estimado_fs": 94.0194588332673,
-            "razon_medido_sobre_estimado": 1.7898767653384773,
+            "medido_menos_estimado_fs": 94.18065912720833,
+            "razon_medido_sobre_estimado": 1.7923040410226216,
             "ensanche_medido_fs": 106.05000000000001,
-            "fraccion_del_ensanche_explicada": 0.11344216093100157
+            "fraccion_del_ensanche_explicada": 0.11192212044122282
           },
           "6 A": {
             "tau_entrada_fs": 76.0,
-            "tau_real_en_cristal_fs": 107.42142940452035,
-            "ensanche_real_fs": 31.421429404520353,
-            "factor_real": 1.413439860585794,
-            "tau_ajustado_sin_GVM_fs": 91.52678655326946,
-            "tau_ajustado_con_GVM_fs": 94.92262322654233,
+            "tau_real_en_cristal_fs": 106.85263252911352,
+            "ensanche_real_fs": 30.85263252911352,
+            "factor_real": 1.4059556911725464,
+            "tau_ajustado_sin_GVM_fs": 91.16037962546719,
+            "tau_ajustado_con_GVM_fs": 94.5972124166495,
             "tau_medido_fs": 157.38,
-            "medido_menos_estimado_fs": 62.45737677345767,
-            "razon_medido_sobre_estimado": 1.6579819926004036,
+            "medido_menos_estimado_fs": 62.7827875833505,
+            "razon_medido_sobre_estimado": 1.6636853875442579,
             "ensanche_medido_fs": 81.38,
-            "fraccion_del_ensanche_explicada": 0.23252178946353316
+            "fraccion_del_ensanche_explicada": 0.2285231311950049
           },
           "7 A": {
             "tau_entrada_fs": 54.0,
-            "tau_real_en_cristal_fs": 102.54339473206787,
-            "ensanche_real_fs": 48.54339473206787,
-            "factor_real": 1.8989517542975531,
-            "tau_ajustado_sin_GVM_fs": 84.5921239749124,
-            "tau_ajustado_con_GVM_fs": 85.06770485321084,
+            "tau_real_en_cristal_fs": 101.78570352694483,
+            "ensanche_real_fs": 47.78570352694483,
+            "factor_real": 1.8849204356841636,
+            "tau_ajustado_sin_GVM_fs": 83.96437079535734,
+            "tau_ajustado_con_GVM_fs": 84.51313757783798,
             "tau_medido_fs": 151.01,
-            "medido_menos_estimado_fs": 65.94229514678915,
-            "razon_medido_sobre_estimado": 1.7751742598507427,
+            "medido_menos_estimado_fs": 66.49686242216201,
+            "razon_medido_sobre_estimado": 1.7868227867048163,
             "ensanche_medido_fs": 97.00999999999999,
-            "fraccion_del_ensanche_explicada": 0.32025260131131683
+            "fraccion_del_ensanche_explicada": 0.3145360022455209
           }
         },
         "gauss": {
           "5 A": {
-            "tau_entrada_fs": 116.39953846153846,
-            "tau_real_en_cristal_fs": 121.69496234954144,
-            "ensanche_real_fs": 5.295423888002986,
-            "factor_real": 1.0454935127578082,
-            "tau_ajustado_sin_GVM_fs": 121.6940995971684,
-            "tau_ajustado_con_GVM_fs": 121.69404753102454,
+            "tau_entrada_fs": 107.0,
+            "tau_real_en_cristal_fs": 113.56745171900991,
+            "ensanche_real_fs": 6.5674517190099095,
+            "factor_real": 1.0613780534486907,
+            "tau_ajustado_sin_GVM_fs": 113.56629178587087,
+            "tau_ajustado_con_GVM_fs": 113.56621861010132,
             "tau_medido_fs": 237.15,
-            "medido_menos_estimado_fs": 115.45595246897547,
-            "razon_medido_sobre_estimado": 1.948739521869722,
-            "ensanche_medido_fs": 120.75046153846155,
-            "fraccion_del_ensanche_explicada": 0.043846698406197565
+            "medido_menos_estimado_fs": 123.58378138989869,
+            "razon_medido_sobre_estimado": 2.088209001782387,
+            "ensanche_medido_fs": 130.15,
+            "fraccion_del_ensanche_explicada": 0.05045116104572659
           },
           "6 A": {
-            "tau_entrada_fs": 82.67630769230769,
-            "tau_real_en_cristal_fs": 96.61393007288237,
-            "ensanche_real_fs": 13.93762238057468,
-            "factor_real": 1.1685806099668317,
-            "tau_ajustado_sin_GVM_fs": 96.61300912334859,
-            "tau_ajustado_con_GVM_fs": 96.61293769602351,
+            "tau_entrada_fs": 76.0,
+            "tau_real_en_cristal_fs": 92.98832643317698,
+            "ensanche_real_fs": 16.98832643317698,
+            "factor_real": 1.223530610962855,
+            "tau_ajustado_sin_GVM_fs": 92.98776951231581,
+            "tau_ajustado_con_GVM_fs": 92.98778767224509,
             "tau_medido_fs": 175.69,
-            "medido_menos_estimado_fs": 79.07706230397649,
-            "razon_medido_sobre_estimado": 1.8184935081135745,
-            "ensanche_medido_fs": 93.01369230769231,
-            "fraccion_del_ensanche_explicada": 0.14983417664587484
+            "medido_menos_estimado_fs": 82.7022123277549,
+            "razon_medido_sobre_estimado": 1.889387890582537,
+            "ensanche_medido_fs": 99.69,
+            "fraccion_del_ensanche_explicada": 0.170406135743255
           },
           "7 A": {
-            "tau_entrada_fs": 58.74369230769231,
-            "tau_real_en_cristal_fs": 91.64666493384587,
-            "ensanche_real_fs": 32.90297262615356,
-            "factor_real": 1.5601107341671987,
-            "tau_ajustado_sin_GVM_fs": 91.65073607124391,
-            "tau_ajustado_con_GVM_fs": 91.65232426457233,
+            "tau_entrada_fs": 54.0,
+            "tau_real_en_cristal_fs": 92.74095495144311,
+            "ensanche_real_fs": 38.740954951443115,
+            "factor_real": 1.717425091693391,
+            "tau_ajustado_sin_GVM_fs": 92.7454241117633,
+            "tau_ajustado_con_GVM_fs": 92.74826544635495,
             "tau_medido_fs": 169.34,
-            "medido_menos_estimado_fs": 77.68767573542767,
-            "razon_medido_sobre_estimado": 1.847634540190896,
-            "ensanche_medido_fs": 110.5963076923077,
-            "fraccion_del_ensanche_explicada": 0.29755633477779214
+            "medido_menos_estimado_fs": 76.59173455364505,
+            "razon_medido_sobre_estimado": 1.8258023391062257,
+            "ensanche_medido_fs": 115.34,
+            "fraccion_del_ensanche_explicada": 0.3359482005059385
           }
         }
       }
@@ -596,93 +590,92 @@
         "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
         "2 espejos BB1-E03": 600.0,
         "lente, 5.3 mm de N-BK7": 246.83000976986753,
-        "aire, 1 m": 21.895952912125875,
         "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
       },
-      "GDD_brazo_2_fs2": 2090.5661481935363,
-      "GDD_brazo_3_fs2": 2390.5661481935363,
-      "GDD_usado_fs2": 2240.5661481935363,
+      "GDD_brazo_2_fs2": 2068.6701952814105,
+      "GDD_brazo_3_fs2": 2368.6701952814105,
+      "GDD_usado_fs2": 2218.6701952814105,
       "resultados": {
         "sech2": {
           "5 A": {
             "tau_entrada_fs": 107.0,
-            "tau_real_en_cristal_fs": 138.02920886546832,
-            "ensanche_real_fs": 31.02920886546832,
-            "factor_real": 1.28999260621933,
-            "tau_ajustado_sin_GVM_fs": 120.94522234658417,
-            "tau_ajustado_con_GVM_fs": 125.44279580843322,
+            "tau_real_en_cristal_fs": 137.62464859579927,
+            "ensanche_real_fs": 30.624648595799272,
+            "factor_real": 1.2862116691196193,
+            "tau_ajustado_sin_GVM_fs": 120.71347722719597,
+            "tau_ajustado_con_GVM_fs": 125.23439204898563,
             "tau_medido_fs": 213.05,
-            "medido_menos_estimado_fs": 87.6072041915668,
-            "razon_medido_sobre_estimado": 1.6983837025232913,
+            "medido_menos_estimado_fs": 87.81560795101439,
+            "razon_medido_sobre_estimado": 1.7012099992202236,
             "ensanche_medido_fs": 106.05000000000001,
-            "fraccion_del_ensanche_explicada": 0.17390660828319865
+            "fraccion_del_ensanche_explicada": 0.17194146203663954
           },
           "6 A": {
             "tau_entrada_fs": 76.0,
-            "tau_real_en_cristal_fs": 126.62588123815686,
-            "ensanche_real_fs": 50.625881238156865,
-            "factor_real": 1.6661300162915378,
-            "tau_ajustado_sin_GVM_fs": 105.11381483956535,
-            "tau_ajustado_con_GVM_fs": 107.03517203621003,
+            "tau_real_en_cristal_fs": 126.07320834913136,
+            "ensanche_real_fs": 50.07320834913136,
+            "factor_real": 1.6588580045938337,
+            "tau_ajustado_sin_GVM_fs": 104.6943241803428,
+            "tau_ajustado_con_GVM_fs": 106.66036451038254,
             "tau_medido_fs": 157.38,
-            "medido_menos_estimado_fs": 50.34482796378997,
-            "razon_medido_sobre_estimado": 1.4703577992732921,
+            "medido_menos_estimado_fs": 50.71963548961746,
+            "razon_medido_sobre_estimado": 1.4755246780042675,
             "ensanche_medido_fs": 81.38,
-            "fraccion_del_ensanche_explicada": 0.3813611702655447
+            "fraccion_del_ensanche_explicada": 0.376755523597721
           },
           "7 A": {
             "tau_entrada_fs": 54.0,
-            "tau_real_en_cristal_fs": 127.99447192207055,
-            "ensanche_real_fs": 73.99447192207055,
-            "factor_real": 2.3702679985568618,
-            "tau_ajustado_sin_GVM_fs": 107.07539337149045,
-            "tau_ajustado_con_GVM_fs": 104.93610652613049,
+            "tau_real_en_cristal_fs": 127.26201375125497,
+            "ensanche_real_fs": 73.26201375125497,
+            "factor_real": 2.3567039583565736,
+            "tau_ajustado_sin_GVM_fs": 106.39675840722649,
+            "tau_ajustado_con_GVM_fs": 104.33614736364243,
             "tau_medido_fs": 151.01,
-            "medido_menos_estimado_fs": 46.073893473869504,
-            "razon_medido_sobre_estimado": 1.4390661612968887,
+            "medido_menos_estimado_fs": 46.673852636357566,
+            "razon_medido_sobre_estimado": 1.4473411546784964,
             "ensanche_medido_fs": 97.00999999999999,
-            "fraccion_del_ensanche_explicada": 0.5250603703343005
+            "fraccion_del_ensanche_explicada": 0.5188758619074573
           }
         },
         "gauss": {
           "5 A": {
-            "tau_entrada_fs": 116.39953846153846,
-            "tau_real_en_cristal_fs": 128.051655892134,
-            "ensanche_real_fs": 11.652117430595538,
-            "factor_real": 1.1001044985624724,
-            "tau_ajustado_sin_GVM_fs": 128.05136883747312,
-            "tau_ajustado_con_GVM_fs": 128.0513382288419,
+            "tau_entrada_fs": 107.0,
+            "tau_real_en_cristal_fs": 121.4676927224264,
+            "ensanche_real_fs": 14.467692722426406,
+            "factor_real": 1.1352120815180038,
+            "tau_ajustado_sin_GVM_fs": 121.46663578823677,
+            "tau_ajustado_con_GVM_fs": 121.46660445208144,
             "tau_medido_fs": 237.15,
-            "medido_menos_estimado_fs": 109.0986617711581,
-            "razon_medido_sobre_estimado": 1.8519915783791867,
-            "ensanche_medido_fs": 120.75046153846155,
-            "fraccion_del_ensanche_explicada": 0.09649486733922008
+            "medido_menos_estimado_fs": 115.68339554791856,
+            "razon_medido_sobre_estimado": 1.952388486281887,
+            "ensanche_medido_fs": 130.15,
+            "fraccion_del_ensanche_explicada": 0.11115331887884318
           },
           "6 A": {
-            "tau_entrada_fs": 82.67630769230769,
-            "tau_real_en_cristal_fs": 111.71859708280701,
-            "ensanche_real_fs": 29.04228939049932,
-            "factor_real": 1.3512770490257568,
-            "tau_ajustado_sin_GVM_fs": 111.71889856737675,
-            "tau_ajustado_con_GVM_fs": 111.71904920764858,
+            "tau_entrada_fs": 76.0,
+            "tau_real_en_cristal_fs": 111.02817989920405,
+            "ensanche_real_fs": 35.02817989920405,
+            "factor_real": 1.4608971039368954,
+            "tau_ajustado_sin_GVM_fs": 111.0280483108939,
+            "tau_ajustado_con_GVM_fs": 111.02839763508005,
             "tau_medido_fs": 175.69,
-            "medido_menos_estimado_fs": 63.97095079235142,
-            "razon_medido_sobre_estimado": 1.5726055784224469,
-            "ensanche_medido_fs": 93.01369230769231,
-            "fraccion_del_ensanche_explicada": 0.31224157212538733
+            "medido_menos_estimado_fs": 64.66160236491994,
+            "razon_medido_sobre_estimado": 1.5823879632798532,
+            "ensanche_medido_fs": 99.69,
+            "fraccion_del_ensanche_explicada": 0.35137323337426074
           },
           "7 A": {
-            "tau_entrada_fs": 58.74369230769231,
-            "tau_real_en_cristal_fs": 120.96781340682786,
-            "ensanche_real_fs": 62.22412109913555,
-            "factor_real": 2.0592477022590474,
-            "tau_ajustado_sin_GVM_fs": 120.96851411842613,
-            "tau_ajustado_con_GVM_fs": 120.97055241333265,
+            "tau_entrada_fs": 54.0,
+            "tau_real_en_cristal_fs": 126.06149690465742,
+            "ensanche_real_fs": 72.06149690465742,
+            "factor_real": 2.3344721649010634,
+            "tau_ajustado_sin_GVM_fs": 126.0631533232066,
+            "tau_ajustado_con_GVM_fs": 126.06627917000648,
             "tau_medido_fs": 169.34,
-            "medido_menos_estimado_fs": 48.36944758666735,
-            "razon_medido_sobre_estimado": 1.3998448103419288,
-            "ensanche_medido_fs": 110.5963076923077,
-            "fraccion_del_ensanche_explicada": 0.56264862185782
+            "medido_menos_estimado_fs": 43.27372082999352,
+            "razon_medido_sobre_estimado": 1.3432616645378803,
+            "ensanche_medido_fs": 115.34,
+            "fraccion_del_ensanche_explicada": 0.6248160149991892
           }
         }
       }
@@ -694,93 +687,92 @@
         "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
         "2 espejos BB1-E03": -600.0,
         "lente, 5.3 mm de N-BK7": 246.83000976986753,
-        "aire, 1 m": 21.895952912125875,
         "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
       },
-      "GDD_brazo_2_fs2": 890.5661481935363,
-      "GDD_brazo_3_fs2": 590.5661481935363,
-      "GDD_usado_fs2": 740.5661481935363,
+      "GDD_brazo_2_fs2": 868.6701952814104,
+      "GDD_brazo_3_fs2": 568.6701952814104,
+      "GDD_usado_fs2": 718.6701952814104,
       "resultados": {
         "sech2": {
           "5 A": {
             "tau_entrada_fs": 107.0,
-            "tau_real_en_cristal_fs": 112.41686865675445,
-            "ensanche_real_fs": 5.4168686567544455,
-            "factor_real": 1.0506249407173314,
-            "tau_ajustado_sin_GVM_fs": 108.80140868326326,
-            "tau_ajustado_con_GVM_fs": 114.61699028515763,
+            "tau_real_en_cristal_fs": 112.1306010396669,
+            "ensanche_real_fs": 5.1306010396668995,
+            "factor_real": 1.0479495424267935,
+            "tau_ajustado_sin_GVM_fs": 108.69902767017597,
+            "tau_ajustado_con_GVM_fs": 114.52690712250667,
             "tau_medido_fs": 213.05,
-            "medido_menos_estimado_fs": 98.43300971484238,
-            "razon_medido_sobre_estimado": 1.858799463063453,
+            "medido_menos_estimado_fs": 98.52309287749334,
+            "razon_medido_sobre_estimado": 1.8602615346287625,
             "ensanche_medido_fs": 106.05000000000001,
-            "fraccion_del_ensanche_explicada": 0.07182451942628595
+            "fraccion_del_ensanche_explicada": 0.07097507894867204
           },
           "6 A": {
             "tau_entrada_fs": 76.0,
-            "tau_real_en_cristal_fs": 88.05154968772695,
-            "ensanche_real_fs": 12.051549687726947,
-            "factor_real": 1.1585730222069335,
-            "tau_ajustado_sin_GVM_fs": 80.64122057741771,
-            "tau_ajustado_con_GVM_fs": 85.32020443981632,
+            "tau_real_en_cristal_fs": 87.51126897404635,
+            "ensanche_real_fs": 11.511268974046345,
+            "factor_real": 1.1514640654479782,
+            "tau_ajustado_sin_GVM_fs": 80.39270159655909,
+            "tau_ajustado_con_GVM_fs": 85.10340334209339,
             "tau_medido_fs": 157.38,
-            "medido_menos_estimado_fs": 72.05979556018367,
-            "razon_medido_sobre_estimado": 1.8445806715221087,
+            "medido_menos_estimado_fs": 72.27659665790661,
+            "razon_medido_sobre_estimado": 1.8492797446345786,
             "ensanche_medido_fs": 81.38,
-            "fraccion_del_ensanche_explicada": 0.11452696534549427
+            "fraccion_del_ensanche_explicada": 0.11186290663668454
           },
           "7 A": {
             "tau_entrada_fs": 54.0,
-            "tau_real_en_cristal_fs": 75.87269281154039,
-            "ensanche_real_fs": 21.87269281154039,
-            "factor_real": 1.4050498668803775,
-            "tau_ajustado_sin_GVM_fs": 64.69147383172276,
-            "tau_ajustado_con_GVM_fs": 67.51703761468,
+            "tau_real_en_cristal_fs": 75.07085535812634,
+            "ensanche_real_fs": 21.070855358126337,
+            "factor_real": 1.3902010251504877,
+            "tau_ajustado_sin_GVM_fs": 64.18333099781893,
+            "tau_ajustado_con_GVM_fs": 67.0712411141095,
             "tau_medido_fs": 151.01,
-            "medido_menos_estimado_fs": 83.49296238531998,
-            "razon_medido_sobre_estimado": 2.236620641767707,
+            "medido_menos_estimado_fs": 83.9387588858905,
+            "razon_medido_sobre_estimado": 2.2514865908487365,
             "ensanche_medido_fs": 97.00999999999999,
-            "fraccion_del_ensanche_explicada": 0.13933653865251014
+            "fraccion_del_ensanche_explicada": 0.1347411721895629
           }
         },
         "gauss": {
           "5 A": {
-            "tau_entrada_fs": 116.39953846153846,
-            "tau_real_en_cristal_fs": 117.72961789955636,
-            "ensanche_real_fs": 1.3300794380179042,
-            "factor_real": 1.0114268446043486,
-            "tau_ajustado_sin_GVM_fs": 117.72869939158838,
-            "tau_ajustado_con_GVM_fs": 117.72863112454924,
+            "tau_entrada_fs": 107.0,
+            "tau_real_en_cristal_fs": 108.61032998893936,
+            "ensanche_real_fs": 1.6103299889393554,
+            "factor_real": 1.0150498129807417,
+            "tau_ajustado_sin_GVM_fs": 108.6085697254446,
+            "tau_ajustado_con_GVM_fs": 108.60846263496842,
             "tau_medido_fs": 237.15,
-            "medido_menos_estimado_fs": 119.42136887545077,
-            "razon_medido_sobre_estimado": 2.014378301478004,
-            "ensanche_medido_fs": 120.75046153846155,
-            "fraccion_del_ensanche_explicada": 0.011006936504233894
+            "medido_menos_estimado_fs": 128.5415373650316,
+            "razon_medido_sobre_estimado": 2.183531506168704,
+            "ensanche_medido_fs": 130.15,
+            "fraccion_del_ensanche_explicada": 0.012358529657844168
           },
           "6 A": {
-            "tau_entrada_fs": 82.67630769230769,
-            "tau_real_en_cristal_fs": 86.32794401129514,
-            "ensanche_real_fs": 3.6516363189874568,
-            "factor_real": 1.0441678688963418,
-            "tau_ajustado_sin_GVM_fs": 86.32635815076343,
-            "tau_ajustado_con_GVM_fs": 86.32600671496725,
+            "tau_entrada_fs": 76.0,
+            "tau_real_en_cristal_fs": 80.39760089519964,
+            "ensanche_real_fs": 4.397600895199645,
+            "factor_real": 1.0578631696736795,
+            "tau_ajustado_sin_GVM_fs": 80.3958342130075,
+            "tau_ajustado_con_GVM_fs": 80.3953424744066,
             "tau_medido_fs": 175.69,
-            "medido_menos_estimado_fs": 89.36399328503275,
-            "razon_medido_sobre_estimado": 2.03519202017645,
-            "ensanche_medido_fs": 93.01369230769231,
-            "fraccion_del_ensanche_explicada": 0.03923829849250838
+            "medido_menos_estimado_fs": 95.2946575255934,
+            "razon_medido_sobre_estimado": 2.1853255996257483,
+            "ensanche_medido_fs": 99.69,
+            "fraccion_del_ensanche_explicada": 0.04409010406667273
           },
           "7 A": {
-            "tau_entrada_fs": 58.74369230769231,
-            "tau_real_en_cristal_fs": 68.35417200126896,
-            "ensanche_real_fs": 9.610479693576657,
-            "factor_real": 1.1636001980133992,
-            "tau_ajustado_sin_GVM_fs": 68.35668760324022,
-            "tau_ajustado_con_GVM_fs": 68.35617698489601,
+            "tau_entrada_fs": 54.0,
+            "tau_real_en_cristal_fs": 65.39761260423896,
+            "ensanche_real_fs": 11.397612604238958,
+            "factor_real": 1.2110669000784993,
+            "tau_ajustado_sin_GVM_fs": 65.40330843326822,
+            "tau_ajustado_con_GVM_fs": 65.40321424475678,
             "tau_medido_fs": 169.34,
-            "medido_menos_estimado_fs": 100.983823015104,
-            "razon_medido_sobre_estimado": 2.477318180585456,
-            "ensanche_medido_fs": 110.5963076923077,
-            "fraccion_del_ensanche_explicada": 0.08691505962338994
+            "medido_menos_estimado_fs": 103.93678575524322,
+            "razon_medido_sobre_estimado": 2.5891693849522937,
+            "ensanche_medido_fs": 115.34,
+            "fraccion_del_ensanche_explicada": 0.09886608500742831
           }
         }
       }
@@ -845,10 +837,9 @@
           "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
           "2 espejos BB1-E03": 0,
           "lente, 0 mm de N-BK7": 0.0,
-          "aire, 1 m": 21.895952912125875,
           "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
         },
-        "GDD_total_fs2": 1243.7361384236688
+        "GDD_total_fs2": 1221.8401855115428
       },
       "brazo_3_espejos": {
         "partes_fs2": {
@@ -856,37 +847,36 @@
           "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
           "3 espejos BB1-E03": 0,
           "lente, 0 mm de N-BK7": 0.0,
-          "aire, 1 m": 21.895952912125875,
           "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
         },
-        "GDD_total_fs2": 1243.7361384236688
+        "GDD_total_fs2": 1221.8401855115428
       },
       "diferencia_entre_brazos_fs2": 0.0,
       "TOD_fs3": 800.580475213248,
       "prediccion": {
         "5 A": {
           "tau_fabrica_fs": 107.0,
-          "tau_real_en_cristal_fs": 120.10845865689427,
-          "tau_aparente_fs": 113.46531209047255,
-          "tau_aparente_con_GVM_fs": 119.21006515569061,
+          "tau_real_en_cristal_fs": 119.74123684646572,
+          "tau_aparente_fs": 113.2629336549647,
+          "tau_aparente_con_GVM_fs": 119.02398688358208,
           "tau_medido_fs": 213.05,
-          "razon_medido_sobre_estimado": 1.7871813065595816
+          "razon_medido_sobre_estimado": 1.7899753283208806
         },
         "6 A": {
           "tau_fabrica_fs": 76.0,
-          "tau_real_en_cristal_fs": 100.99367033327128,
-          "tau_aparente_fs": 90.46071202705559,
-          "tau_aparente_con_GVM_fs": 94.66258683873163,
+          "tau_real_en_cristal_fs": 100.42212513967108,
+          "tau_aparente_fs": 90.06822720197997,
+          "tau_aparente_con_GVM_fs": 94.29982372564379,
           "tau_medido_fs": 157.38,
-          "razon_medido_sobre_estimado": 1.6625364386894956
+          "razon_medido_sobre_estimado": 1.668932069882568
         },
         "7 A": {
           "tau_fabrica_fs": 54.0,
-          "tau_real_en_cristal_fs": 93.9425583869111,
-          "tau_aparente_fs": 81.37352328183793,
-          "tau_aparente_con_GVM_fs": 83.2585360476022,
+          "tau_real_en_cristal_fs": 93.17272735691995,
+          "tau_aparente_fs": 80.73189919004913,
+          "tau_aparente_con_GVM_fs": 82.67778465179576,
           "tau_medido_fs": 151.01,
-          "razon_medido_sobre_estimado": 1.8137479610938823
+          "razon_medido_sobre_estimado": 1.8264882233600106
         }
       }
     },
@@ -897,10 +887,9 @@
           "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
           "2 espejos BB1-E03": 60,
           "lente, 3 mm de N-BK7": 139.71509986973635,
-          "aire, 1 m": 21.895952912125875,
           "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
         },
-        "GDD_total_fs2": 1453.4512382934051
+        "GDD_total_fs2": 1431.5552853812792
       },
       "brazo_3_espejos": {
         "partes_fs2": {
@@ -908,37 +897,36 @@
           "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
           "3 espejos BB1-E03": 90,
           "lente, 3 mm de N-BK7": 139.71509986973635,
-          "aire, 1 m": 21.895952912125875,
           "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
         },
-        "GDD_total_fs2": 1483.4512382934051
+        "GDD_total_fs2": 1461.5552853812792
       },
       "diferencia_entre_brazos_fs2": 30.0,
       "TOD_fs3": 895.1372242541828,
       "prediccion": {
         "5 A": {
           "tau_fabrica_fs": 107.0,
-          "tau_real_en_cristal_fs": 123.71958019804366,
-          "tau_aparente_fs": 115.67200692306116,
-          "tau_aparente_con_GVM_fs": 121.24688293211028,
+          "tau_real_en_cristal_fs": 123.33659047064253,
+          "tau_aparente_fs": 115.44811610585509,
+          "tau_aparente_con_GVM_fs": 121.04033410982154,
           "tau_medido_fs": 213.05,
-          "razon_medido_sobre_estimado": 1.7571585747016112
+          "razon_medido_sobre_estimado": 1.760157071333733
         },
         "6 A": {
           "tau_fabrica_fs": 76.0,
-          "tau_real_en_cristal_fs": 106.45714614407333,
-          "tau_aparente_fs": 94.61885292140468,
-          "tau_aparente_con_GVM_fs": 98.48452191897816,
+          "tau_real_en_cristal_fs": 105.8871001063515,
+          "tau_aparente_fs": 94.20565429000155,
+          "tau_aparente_con_GVM_fs": 98.10588228897662,
           "tau_medido_fs": 157.38,
-          "razon_medido_sobre_estimado": 1.5980176065582603
+          "razon_medido_sobre_estimado": 1.6041851551411361
         },
         "7 A": {
           "tau_fabrica_fs": 54.0,
-          "tau_real_en_cristal_fs": 101.25998919869755,
-          "tau_aparente_fs": 88.02386213908918,
-          "tau_aparente_con_GVM_fs": 89.27987155458597,
+          "tau_real_en_cristal_fs": 100.5008143965446,
+          "tau_aparente_fs": 87.37169544315445,
+          "tau_aparente_con_GVM_fs": 88.6881405756534,
           "tau_medido_fs": 151.01,
-          "razon_medido_sobre_estimado": 1.6914226843132503
+          "razon_medido_sobre_estimado": 1.7027079271234054
         }
       }
     },
@@ -949,10 +937,9 @@
           "cubo BS014, 2 paso(s) de 25,4 mm de N-BK7": 2365.842357794202,
           "2 espejos BB1-E03": 0,
           "lente, 0 mm de N-BK7": 0.0,
-          "aire, 1 m": 21.895952912125875,
           "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
         },
-        "GDD_total_fs2": 2426.65731732077
+        "GDD_total_fs2": 2404.761364408644
       },
       "brazo_3_espejos": {
         "partes_fs2": {
@@ -960,37 +947,36 @@
           "cubo BS014, 2 paso(s) de 25,4 mm de N-BK7": 2365.842357794202,
           "3 espejos BB1-E03": 0,
           "lente, 0 mm de N-BK7": 0.0,
-          "aire, 1 m": 21.895952912125875,
           "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
         },
-        "GDD_total_fs2": 2426.65731732077
+        "GDD_total_fs2": 2404.761364408644
       },
       "diferencia_entre_brazos_fs2": 0.0,
       "TOD_fs3": 1601.160950426496,
       "prediccion": {
         "5 A": {
           "tau_fabrica_fs": 107.0,
-          "tau_real_en_cristal_fs": 141.47358021171758,
-          "tau_aparente_fs": 126.86446886002594,
-          "tau_aparente_con_GVM_fs": 131.62379347461433,
+          "tau_real_en_cristal_fs": 141.0682031248778,
+          "tau_aparente_fs": 126.58654627150345,
+          "tau_aparente_con_GVM_fs": 131.3654540248242,
           "tau_medido_fs": 213.05,
-          "razon_medido_sobre_estimado": 1.6186283222500344
+          "razon_medido_sobre_estimado": 1.6218114692447212
         },
         "6 A": {
           "tau_fabrica_fs": 76.0,
-          "tau_real_en_cristal_fs": 131.2960742231927,
-          "tau_aparente_fs": 113.7573189940429,
-          "tau_aparente_con_GVM_fs": 116.04218204011785,
+          "tau_real_en_cristal_fs": 130.74809961326199,
+          "tau_aparente_fs": 113.3041365006013,
+          "tau_aparente_con_GVM_fs": 115.62763980632143,
           "tau_medido_fs": 157.38,
-          "razon_medido_sobre_estimado": 1.3562309604415308
+          "razon_medido_sobre_estimado": 1.36109324953458
         },
         "7 A": {
           "tau_fabrica_fs": 54.0,
-          "tau_real_en_cristal_fs": 134.20664106487197,
-          "tau_aparente_fs": 117.5626126858866,
-          "tau_aparente_con_GVM_fs": 115.81059534199592,
+          "tau_real_en_cristal_fs": 133.47693395477626,
+          "tau_aparente_fs": 116.86943423457059,
+          "tau_aparente_con_GVM_fs": 115.19214408206332,
           "tau_medido_fs": 151.01,
-          "razon_medido_sobre_estimado": 1.3039394155090736
+          "razon_medido_sobre_estimado": 1.3109400923418866
         }
       }
     },
@@ -1001,10 +987,9 @@
           "cubo BS014, 2 paso(s) de 25,4 mm de N-BK7": 2365.842357794202,
           "2 espejos BB1-E03": 60,
           "lente, 3 mm de N-BK7": 139.71509986973635,
-          "aire, 1 m": 21.895952912125875,
           "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
         },
-        "GDD_total_fs2": 2636.372417190506
+        "GDD_total_fs2": 2614.4764642783803
       },
       "brazo_3_espejos": {
         "partes_fs2": {
@@ -1012,37 +997,36 @@
           "cubo BS014, 2 paso(s) de 25,4 mm de N-BK7": 2365.842357794202,
           "3 espejos BB1-E03": 90,
           "lente, 3 mm de N-BK7": 139.71509986973635,
-          "aire, 1 m": 21.895952912125875,
           "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
         },
-        "GDD_total_fs2": 2666.372417190506
+        "GDD_total_fs2": 2644.4764642783803
       },
       "diferencia_entre_brazos_fs2": 30.0,
       "TOD_fs3": 1695.7176994674307,
       "prediccion": {
         "5 A": {
           "tau_fabrica_fs": 107.0,
-          "tau_real_en_cristal_fs": 145.3580448583732,
-          "tau_aparente_fs": 129.76917244806958,
-          "tau_aparente_con_GVM_fs": 134.32013469062042,
+          "tau_real_en_cristal_fs": 144.95271808749632,
+          "tau_aparente_fs": 129.4829300666572,
+          "tau_aparente_con_GVM_fs": 134.05479040269174,
           "tau_medido_fs": 213.05,
-          "razon_medido_sobre_estimado": 1.5861359913814717
+          "razon_medido_sobre_estimado": 1.589275544424872
         },
         "6 A": {
           "tau_fabrica_fs": 76.0,
-          "tau_real_en_cristal_fs": 136.52101803247086,
-          "tau_aparente_fs": 118.45096317861952,
-          "tau_aparente_con_GVM_fs": 120.32733869665101,
+          "tau_real_en_cristal_fs": 135.976950239356,
+          "tau_aparente_fs": 117.9917224238956,
+          "tau_aparente_con_GVM_fs": 119.90755008307002,
           "tau_medido_fs": 157.38,
-          "razon_medido_sobre_estimado": 1.3079321931714945
+          "razon_medido_sobre_estimado": 1.312511179579348
         },
         "7 A": {
           "tau_fabrica_fs": 54.0,
-          "tau_real_en_cristal_fs": 141.18371340472498,
-          "tau_aparente_fs": 124.69661273989325,
-          "tau_aparente_con_GVM_fs": 122.18883465227282,
+          "tau_real_en_cristal_fs": 140.4561611273249,
+          "tau_aparente_fs": 123.99897931976255,
+          "tau_aparente_con_GVM_fs": 121.56480822200453,
           "tau_medido_fs": 151.01,
-          "razon_medido_sobre_estimado": 1.2358739685974334
+          "razon_medido_sobre_estimado": 1.2422180580766595
         }
       }
     },
@@ -1053,10 +1037,9 @@
           "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
           "2 espejos BB1-E03": 600,
           "lente, 3 mm de N-BK7": 139.71509986973635,
-          "aire, 1 m": 21.895952912125875,
           "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
         },
-        "GDD_total_fs2": 1993.4512382934051
+        "GDD_total_fs2": 1971.5552853812792
       },
       "brazo_3_espejos": {
         "partes_fs2": {
@@ -1064,37 +1047,36 @@
           "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
           "3 espejos BB1-E03": 900,
           "lente, 3 mm de N-BK7": 139.71509986973635,
-          "aire, 1 m": 21.895952912125875,
           "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
         },
-        "GDD_total_fs2": 2293.451238293405
+        "GDD_total_fs2": 2271.555285381279
       },
-      "diferencia_entre_brazos_fs2": 299.9999999999998,
+      "diferencia_entre_brazos_fs2": 300.0,
       "TOD_fs3": 895.1372242541828,
       "prediccion": {
         "5 A": {
           "tau_fabrica_fs": 107.0,
-          "tau_real_en_cristal_fs": 133.47102102234737,
-          "tau_aparente_fs": 123.39423252664375,
-          "tau_aparente_con_GVM_fs": 128.3580116157822,
+          "tau_real_en_cristal_fs": 133.06896486432953,
+          "tau_aparente_fs": 123.12777127093769,
+          "tau_aparente_con_GVM_fs": 128.11029421414102,
           "tau_medido_fs": 213.05,
-          "razon_medido_sobre_estimado": 1.6598106913476411
+          "razon_medido_sobre_estimado": 1.6630201445317048
         },
         "6 A": {
           "tau_fabrica_fs": 76.0,
-          "tau_real_en_cristal_fs": 120.36476169180023,
-          "tau_aparente_fs": 108.03813355182794,
-          "tau_aparente_con_GVM_fs": 110.73434365909763,
+          "tau_real_en_cristal_fs": 119.80653842611775,
+          "tau_aparente_fs": 107.5937813880088,
+          "tau_aparente_con_GVM_fs": 110.3266157616804,
           "tau_medido_fs": 157.38,
-          "razon_medido_sobre_estimado": 1.421239290355157
+          "razon_medido_sobre_estimado": 1.4264916848347902
         },
         "7 A": {
           "tau_fabrica_fs": 54.0,
-          "tau_real_en_cristal_fs": 119.69397108405738,
-          "tau_aparente_fs": 108.80562877513852,
-          "tau_aparente_con_GVM_fs": 107.87432182375343,
+          "tau_real_en_cristal_fs": 118.95560236796244,
+          "tau_aparente_fs": 108.1265135604435,
+          "tau_aparente_con_GVM_fs": 107.26280454670359,
           "tau_medido_fs": 151.01,
-          "razon_medido_sobre_estimado": 1.3998697507153022
+          "razon_medido_sobre_estimado": 1.4078505651439341
         }
       }
     },
@@ -1105,10 +1087,9 @@
           "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
           "2 espejos BB1-E03": -600,
           "lente, 3 mm de N-BK7": 139.71509986973635,
-          "aire, 1 m": 21.895952912125875,
           "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
         },
-        "GDD_total_fs2": 793.451238293405
+        "GDD_total_fs2": 771.5552853812792
       },
       "brazo_3_espejos": {
         "partes_fs2": {
@@ -1116,37 +1097,36 @@
           "cubo BS014, 1 paso(s) de 25,4 mm de N-BK7": 1182.921178897101,
           "3 espejos BB1-E03": -900,
           "lente, 3 mm de N-BK7": 139.71509986973635,
-          "aire, 1 m": 21.895952912125875,
           "BBO, hasta la mitad (0,5 mm)": 38.919006614441784
         },
-        "GDD_total_fs2": 493.4512382934051
+        "GDD_total_fs2": 471.5552853812792
       },
-      "diferencia_entre_brazos_fs2": -299.99999999999994,
+      "diferencia_entre_brazos_fs2": -300.0,
       "TOD_fs3": 895.1372242541828,
       "prediccion": {
         "5 A": {
           "tau_fabrica_fs": 107.0,
-          "tau_real_en_cristal_fs": 113.12905213678536,
-          "tau_aparente_fs": 108.98499087586002,
-          "tau_aparente_con_GVM_fs": 115.0386617987469,
+          "tau_real_en_cristal_fs": 112.83086457772592,
+          "tau_aparente_fs": 108.86337449320364,
+          "tau_aparente_con_GVM_fs": 114.9276207352957,
           "tau_medido_fs": 213.05,
-          "razon_medido_sobre_estimado": 1.8519860772782453
+          "razon_medido_sobre_estimado": 1.8537754339376984
         },
         "6 A": {
           "tau_fabrica_fs": 76.0,
-          "tau_real_en_cristal_fs": 89.37213974642818,
-          "tau_aparente_fs": 81.0420332355312,
-          "tau_aparente_con_GVM_fs": 85.8253769783808,
+          "tau_real_en_cristal_fs": 88.82396942181296,
+          "tau_aparente_fs": 80.75500336693801,
+          "tau_aparente_con_GVM_fs": 85.56038764029647,
           "tau_medido_fs": 157.38,
-          "razon_medido_sobre_estimado": 1.8337233757754845
+          "razon_medido_sobre_estimado": 1.839402606047551
         },
         "7 A": {
           "tau_fabrica_fs": 54.0,
-          "tau_real_en_cristal_fs": 77.80854046665107,
-          "tau_aparente_fs": 65.12276949869795,
-          "tau_aparente_con_GVM_fs": 68.08204231721646,
+          "tau_real_en_cristal_fs": 77.00959632507306,
+          "tau_aparente_fs": 64.57652972601932,
+          "tau_aparente_con_GVM_fs": 67.57015687780019,
           "tau_medido_fs": 151.01,
-          "razon_medido_sobre_estimado": 2.2180591953513247
+          "razon_medido_sobre_estimado": 2.234862356070887
         }
       }
     }

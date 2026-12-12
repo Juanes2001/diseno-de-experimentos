@@ -248,14 +248,14 @@ def fig_orden(dias, res):
     fig, axs = plt.subplots(1, 3, figsize=(9.2, 3.0))
     for ax, c in zip(axs, ("I1", "I2", "I3")):
         d = dias[c]
-        v = [t["fit_sech"]["tau_p"] for t in d["trazas"]]
+        v = [t["fit_sech"]["tau_p"] - res[c]["media"] for t in d["trazas"]]
         lab = [t["inicio"] for t in d["trazas"]]
         ax.plot(range(1, len(v) + 1), v, "o-", color=COLC[c], ms=5, lw=1.0, mec="white")
-        ax.axhline(res[c]["media"], color=TINTA, lw=0.9, ls="--")
+        ax.axhline(0, color=TINTA, lw=0.9, ls="--"); ax.set_ylim(-4.2, 4.2)
         ax.set_xticks(range(1, len(v) + 1)); ax.set_xticklabels(lab, rotation=60, fontsize=6.5)
         ax.set_title(f"{CUR[c]} · {d['fecha'].split(' de ')[0]} {d['fecha'].split(' de ')[1]}", fontsize=8.5, loc="left", color=COLC[c])
         ax.set_xlabel("réplica (hora de inicio)", fontsize=7.5); estilo(ax)
-    axs[0].set_ylabel("τp (fs), ajuste sech²")
+    axs[0].set_ylabel("residuo (fs)")
     fig.tight_layout()
     return png(fig)
 
@@ -264,7 +264,7 @@ def fig_normal(res):
     fig, axs = plt.subplots(1, 3, figsize=(9.2, 3.0))
     for ax, c in zip(axs, ("I1", "I2", "I3")):
         p = res[c]
-        v = np.sort(np.array(p["valores"]))
+        v = np.sort(np.array(p["valores"])) - p["media"]
         z = np.array(p["z_normal"])
         ax.plot(v, z, "o", color=COLC[c], ms=5.5, mec="white", zorder=3)
         sl, ic, *_ = stats.linregress(v, z)
@@ -272,7 +272,7 @@ def fig_normal(res):
         ax.plot(xx, ic + sl * xx, color=TINTA2, lw=0.9)
         ax.set_title(f"{CUR[c]} · Shapiro-Wilk P = {p['shapiro_P']:.3f} · A² = {p['AD_A2']:.2f} (P ≈ {p['AD_P']:.3f})".replace(".", ","),
                      fontsize=7.6, loc="left")
-        ax.set_xlabel("τp (fs)", fontsize=7.5); estilo(ax, y=False)
+        ax.set_xlabel("residuo (fs)", fontsize=7.5); estilo(ax, y=False)
     axs[0].set_ylabel("puntuación normal z")
     fig.tight_layout()
     return png(fig)
@@ -365,8 +365,8 @@ def fig_dispersion(E, caso="lente LA1131-B (5,3 mm), espejos sin dispersión"):
     autocorrelador según la estimación de dispersión (ajuste con GVM) y ancho medido. Cifras del JSON de la estimación."""
     res = E["un_paso_sech2_vs_gauss"][caso]["resultados"]
     niveles = ["5 A", "6 A", "7 A"]
-    series = (("tau_entrada_fs", "Entrada (hoja de fábrica; en la gaussiana, reinterpretada)", "#b9b8b0"),
-              ("tau_ajustado_con_GVM_fs", "Estimado que reportaría el autocorrelador", COLC["I1"]),
+    series = (("tau_entrada_fs", "Hoja de fábrica", "#b9b8b0"),
+              ("tau_ajustado_con_GVM_fs", "Estimado con la dispersión", COLC["I1"]),
               ("tau_medido_fs", "Medido", NARANJA))
     fig, axs = plt.subplots(1, 2, figsize=(8.2, 3.7), sharey=True)
     w = 0.26

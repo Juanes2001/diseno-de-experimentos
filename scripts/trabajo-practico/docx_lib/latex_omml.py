@@ -10,7 +10,7 @@ from xml.sax.saxutils import escape
 
 MATH_RPR = '<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/></w:rPr>'
 GRIEGAS = {"alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "varepsilon": "ε", "epsilon": "ε", "sigma": "σ", "mu": "μ",
-           "tau": "τ", "omega": "ω", "lambda": "λ", "chi": "χ", "Delta": "Δ", "neq": "≠", "ne": "≠", "le": "≤", "leq": "≤",
+           "tau": "τ", "pi": "π", "omega": "ω", "lambda": "λ", "chi": "χ", "Delta": "Δ", "neq": "≠", "ne": "≠", "le": "≤", "leq": "≤",
            "ge": "≥", "geq": "≥", "sim": "∼", "propto": "∝", "Rightarrow": "⇒", "infty": "∞", "dots": "…", "cdot": "·",
            "pm": "±", "times": "×"}
 FUNCIONES = {"exp", "ln", "coth", "sinh", "sech", "sin", "cos", "log"}
